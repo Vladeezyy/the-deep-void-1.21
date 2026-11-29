@@ -75,7 +75,7 @@ Fabric Loader 0.19.5 везде. GeckoLib 5.5 для 26.x — с Modrinth Maven 
   `TheDeepVoidModItems.clientLoad`. Оригинал приводил свойство `blocking` ванильного щита к Clamped; Shield Expansion
   ставит туда обычную `ItemPropertyFunction`. Теперь `shieldBlocking()` (своё, обёртка или ванильное). Со Shield
   Expansion в сборке не запускали; regress 26/26.
-- **1.99.3.1.9** (2026-11-29, только 1.21.1): issue #7 — с Vanilla Backport 1.2.2 создание мира зависало
+- **1.99.3.1.9** (2026-11-29, только 1.21.1; CurseForge 9918184 fabric / 9918185 neoforge): issue #7 — с Vanilla Backport 1.2.2 создание мира зависало
   (`Requested chunk unavailable during world generation` в `LakeFeature.place`): его миксин центрирует каждое озеро
   (−8,−4,−8), а у `liquid_void_lakes` и `flesh_cave_ichor_lakes` из оригинала свой `random_offset −8`. Теперь −4
   (безопасно с миксином и без; то же изменение в `mc/1.21.11`, без релиза — Vanilla Backport только для 1.21.1).

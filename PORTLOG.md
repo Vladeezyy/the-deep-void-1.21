@@ -231,6 +231,16 @@ and after runs were alternated twice (`tools/bench_table.py`). Apple M4, JDK 21,
   another one, falls back to vanilla's. 1.21.11+ has item model JSON instead. In the player's log it first looked like
   a Sodium (then Iris) crash: FML empties the ModList after any loading error.
 
+- Issue #7, 1.99.3.1.9 (1.21.1 only; the lake offset also changed on 1.21.11): with Vanilla Backport 1.2.2 a new
+  world hung while generating, `IllegalStateException: Requested chunk unavailable during world generation` in
+  `LakeFeature.place` for `the_deep_void:deep_void`. Vanilla Backport centers every `LakeFeature` by (-8,-4,-8), as
+  26.x does; the original's placed features `liquid_void_lakes` and `flesh_cave_ichor_lakes` add `random_offset -8`
+  for the same purpose. Both together put the lake 16 blocks back, and its freeze check (the fluids are tagged water)
+  read a biome two chunks away. The offset is now -4: the lake and the biome reads stay within the neighbouring chunks
+  with and without such a mixin; lakes sit 4 blocks off their old spot in new chunks. Test: production NeoForge server
+  with Vanilla Backport, seed 1111: 1.99.3.1.8 crashed on world load, the fix loaded the world and 4×256 forceloaded
+  chunks of the Deep Void, with and without Vanilla Backport.
+
 ## Known, unchanged from 1.20.1
 
 - Rotten bone pile deltas (vanilla `delta_feature`, size up to 16 + rim up to 8) can reach past the chunks a feature may

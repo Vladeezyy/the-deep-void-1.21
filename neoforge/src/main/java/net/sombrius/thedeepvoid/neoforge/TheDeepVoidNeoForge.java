@@ -125,6 +125,8 @@ public final class TheDeepVoidNeoForge {
 				return recipe.getOutput(input, ingredient);
 			}
 		}))));
+		bus.addListener((net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post event) -> ModBus.post(
+				new net.sombrius.thedeepvoid.port.bus.LivingDamageEvent.Post(event.getEntity(), event.getSource(), event.getHealthDamage())));
 		bus.addListener((LivingIncomingDamageEvent event) -> {
 			var ours = new net.sombrius.thedeepvoid.port.bus.LivingIncomingDamageEvent(event.getEntity(), event.getSource(), event.getAmount());
 			if (ModBus.post(ours))

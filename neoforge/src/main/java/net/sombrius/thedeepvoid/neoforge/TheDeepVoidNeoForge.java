@@ -108,6 +108,8 @@ public final class TheDeepVoidNeoForge {
 		bus.addListener((EntityTickEvent.Pre event) -> ModBus.post(new net.sombrius.thedeepvoid.port.bus.EntityTickEvent.Pre(event.getEntity())));
 		bus.addListener((RegisterCommandsEvent event) -> ModBus.post(new net.sombrius.thedeepvoid.port.bus.RegisterCommandsEvent(event.getDispatcher(), event.getCommandSelection(), event.getBuildContext())));
 		// 26.3: brewing recipes are data (recipe/brewing), fuel is the cooking_fuel component of the item
+		bus.addListener((net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post event) -> ModBus.post(
+				new net.sombrius.thedeepvoid.port.bus.LivingDamageEvent.Post(event.getEntity(), event.getSource(), event.getHealthDamage())));
 		bus.addListener((LivingIncomingDamageEvent event) -> {
 			var ours = new net.sombrius.thedeepvoid.port.bus.LivingIncomingDamageEvent(event.getEntity(), event.getSource(), event.getAmount());
 			if (ModBus.post(ours))

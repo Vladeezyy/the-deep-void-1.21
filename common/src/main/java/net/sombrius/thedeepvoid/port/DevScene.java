@@ -393,6 +393,24 @@ public final class DevScene {
 			at(t + 30, mc -> mc.options.keyUse.setDown(false));
 			t += 40;
 		}
+		// issue #6: a Soul Orb carried by the player survives a blocked hit and a hit in the hurt cooldown, a hit that hurts breaks it
+		at(t, mc -> server(mc, p -> holdShield(p, "eye_shield")));
+		at(t + 10, mc -> {
+			mc.options.keyUse.setDown(true);
+			mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.OFF_HAND);
+		});
+		at(t + 25, mc -> server(mc, p -> orbHit(p, "blocked by the shield", 4F, false)));
+		at(t + 30, mc -> mc.options.keyUse.setDown(false));
+		at(t + 40, mc -> server(mc, p -> {
+			p.stopUsingItem();
+			p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+			p.setHealth(p.getMaxHealth());
+			p.setInvulnerableTime(0);
+			p.hurtServer((ServerLevel) p.level(), p.damageSources().generic(), 4F); // the hurt cooldown starts, no orb around yet
+			orbHit(p, "in the hurt cooldown", 2F, false);
+		}));
+		at(t + 70, mc -> server(mc, p -> orbHit(p, "that hurts", 2F, true)));
+		t += 80;
 		at(t, mc -> server(mc, p -> {
 			p.stopUsingItem();
 			p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, net.minecraft.world.item.ItemStack.EMPTY);
@@ -442,6 +460,24 @@ public final class DevScene {
 		boolean ok = raised && blocking && blocked && (ability || !needAbility);
 		TheDeepVoidMod.LOGGER.info("[scene] CHECK {} shield {}: raised {}, blocking {}, damage taken {}, block ability hit the attacker {}", ok ? "OK" : "FAIL", id, raised, blocking,
 				health - p.getHealth(), ability);
+		zombie.discard();
+	}
+
+	/** A Soul Orb rides the player (as when picked up), a zombie in front hits the player; the orb breaks only if the hit hurt. */
+	private static void orbHit(ServerPlayer p, String what, float amount, boolean shouldBreak) {
+		ServerLevel level = (ServerLevel) p.level();
+		net.minecraft.world.entity.Entity orb = net.sombrius.thedeepvoid.init.TheDeepVoidModEntities.SOUL_ORB.get().spawn(level, p.blockPosition().above(2), EntitySpawnReason.COMMAND);
+		orb.startRiding(p);
+		net.minecraft.world.entity.monster.zombie.Zombie zombie = EntityTypes.ZOMBIE.spawn(level, BlockPos.containing(0.5, 119, 2.5), EntitySpawnReason.COMMAND);
+		zombie.setNoAi(true);
+		float health = p.getHealth();
+		p.hurtServer(level, p.damageSources().mobAttack(zombie), amount);
+		float taken = health - p.getHealth();
+		boolean broken = orb.isRemoved();
+		boolean ok = broken == shouldBreak && (taken > 0) == shouldBreak;
+		TheDeepVoidMod.LOGGER.info("[scene] CHECK {} Soul Orb on the player, a hit {}: damage taken {}, orb broken {}", ok ? "OK" : "FAIL", what, taken, broken);
+		if (!broken)
+			orb.discard();
 		zombie.discard();
 	}
 

@@ -9,11 +9,11 @@
 
 | Ветка | MC | NeoForge | Fabric API | GeckoLib | Java | Последний релиз |
 | --- | --- | --- | --- | --- | --- | --- |
-| `multiloader` | 1.21.1 | 21.1.259 (от 21.1.197) | 0.116.17 | 4.9.3 | 21 | `v1.99.3.1.7+1.21.1` |
-| `mc/1.21.11` | 1.21.11 | 21.11.48 | 0.141.6 | 5.4.5 | 21 | `v1.99.3.1.7+1.21.11` |
-| `mc/26.1.2` | 26.1.2 | 26.1.2.125 | 0.155.3 | 5.5.2 | 25 | `v1.99.3.1.7+26.1.2` |
-| `mc/26.2` | 26.2 | 26.2.0.93 | 0.161.0 | 5.5.6 | 25 | `v1.99.3.1.7+26.2` |
-| `mc/26.3` | 26.3 | 26.3.0.99 | 0.165.0 | 5.5.7 | 25 | `v1.99.3.1.7+26.3` |
+| `multiloader` | 1.21.1 | 21.1.259 (от 21.1.197) | 0.116.17 | 4.9.3 | 21 | `v1.99.3.1.10+1.21.1` |
+| `mc/1.21.11` | 1.21.11 | 21.11.48 | 0.141.6 | 5.4.5 | 21 | `v1.99.3.1.10+1.21.11` |
+| `mc/26.1.2` | 26.1.2 | 26.1.2.125 | 0.155.3 | 5.5.2 | 25 | `v1.99.3.1.10+26.1.2` |
+| `mc/26.2` | 26.2 | 26.2.0.93 | 0.161.0 | 5.5.6 | 25 | `v1.99.3.1.10+26.2` |
+| `mc/26.3` | 26.3 | 26.3.0.99 | 0.165.0 | 5.5.7 | 25 | `v1.99.3.1.10+26.3` |
 
 Fabric Loader 0.19.5 везде. GeckoLib 5.5 для 26.x — с Modrinth Maven (в `gradle.properties` id версии, а не номер).
 Каждый релиз — два jar (NeoForge и Fabric) из зелёного CI (`.github/workflows/build.yml`: сборка + запуск серверов
@@ -70,6 +70,22 @@ Fabric Loader 0.19.5 везде. GeckoLib 5.5 для 26.x — с Modrinth Maven 
   NeoForge вызывал наши `FMLCommonSetupEvent`/`FMLClientSetupEvent` в параллельном потоке FML (`ItemProperties`,
   render layers, компост, зелья, раздатчик — ванильные HashMap). Теперь `event.enqueueWork(() -> ModBus.post(...))`.
   Гонку локально не воспроизвели (нужна огромная сборка); если краш повторится — нужен `latest.log` игрока.
+- **1.99.3.1.8** (2026-11-24, только 1.21.1; CurseForge 9790776 fabric / 9790777 neoforge): issue #5 после 1.99.3.1.7 —
+  лог игрока показал настоящую ошибку: `ClassCastException ... ClampedItemPropertyFunction` в
+  `TheDeepVoidModItems.clientLoad`. Оригинал приводил свойство `blocking` ванильного щита к Clamped; Shield Expansion
+  ставит туда обычную `ItemPropertyFunction`. Теперь `shieldBlocking()` (своё, обёртка или ванильное). Со Shield
+  Expansion в сборке не запускали; regress 26/26.
+- **1.99.3.1.9** (2026-11-29, только 1.21.1; CurseForge 9918184 fabric / 9918185 neoforge): issue #7 — с Vanilla Backport 1.2.2 создание мира зависало
+  (`Requested chunk unavailable during world generation` в `LakeFeature.place`): его миксин центрирует каждое озеро
+  (−8,−4,−8), а у `liquid_void_lakes` и `flesh_cave_ichor_lakes` из оригинала свой `random_offset −8`. Теперь −4
+  (безопасно с миксином и без; то же изменение в `mc/1.21.11`, без релиза — Vanilla Backport только для 1.21.1).
+  Проверено production-сервером NeoForge с Vanilla Backport, seed 1111: 1.99.3.1.8 падал, 1.99.3.1.9 нет.
+- **1.99.3.1.10** (2026-11-30, все версии): issue #6 — Soul Orb, который игрок несёт к постаменту, разбивался от любой
+  атаки по игроку, даже заблокированной щитом или пришедшей в неуязвимость после удара (оригинал проверял в событии атаки).
+  **Осознанное отступление от оригинала:** теперь `LightAttackedProcedure.onEntityDamaged` на новом событии шины
+  `LivingDamageEvent.Post` (NeoForge — своё событие, на 26.x `getHealthDamage()`; Fabric — `CombatTrackerMixin` на
+  `CombatTracker.recordDamage`) ломает сферы только от урона, дошедшего до здоровья. Сцена `-Pscene=regress`: +3 проверки.
+  На 1.21.11 в этот выпуск вошёл и сдвиг озёр −4 из 1.99.3.1.9.
 
 ## Как работать
 - Конвейеры повторяемы от оригиналов: 1.21.1 — `tools/restore_common.sh` + `tools/port_multiloader.py`;

@@ -275,6 +275,16 @@ Lurker port, the Deep Void rules `tools/port_dv_1_21_11.py`, GeckoLib 5, render 
   overload, the drink component and the trident pose. The scene's timeline follows the integrated server's ticks: with two clients
   at once the server ran ~300 ticks behind and the void pendant check failed.
 
+- Issue #6, 1.99.3.1.10 (all versions), **a deliberate change from the original**: a Soul Orb carried to its pillar
+  broke on every attack on the player, even one blocked by a shield or ignored by the hurt cooldown. The original
+  (1.20.1 `LivingAttackEvent`, NeoForge 1.21.1 `LivingIncomingDamageEvent`) checks in the attack event, which fires
+  before both; in the Weaver of Souls fight the orb broke right after pickup. Now `LightAttackedProcedure.onEntityDamaged`
+  breaks orbs within 4 blocks only when a hit from an entity reaches the player's health, on the port bus's new
+  `LivingDamageEvent.Post` (NeoForge: its own event; Fabric: `CombatTrackerMixin`, `CombatTracker.recordDamage`, which
+  `LivingEntity` and `Player.actuallyHurt` call with the health damage, never 0). Test: `-Pscene=regress`, three
+  checks with an orb riding the player: a hit into a raised shield and one in the hurt cooldown keep it, a hit that
+  hurts breaks it.
+
 ## Known, unchanged from 1.20.1
 
 - Rotten bone pile deltas (vanilla `delta_feature`, size up to 16 + rim up to 8) can reach past the chunks a feature may

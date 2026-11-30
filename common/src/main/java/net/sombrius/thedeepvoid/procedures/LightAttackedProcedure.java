@@ -32,6 +32,7 @@ import net.sombrius.thedeepvoid.port.bus.ICancellableEvent;
 import net.sombrius.thedeepvoid.port.bus.SubscribeEvent;
 import net.sombrius.thedeepvoid.port.bus.EventBusSubscriber;
 import net.sombrius.thedeepvoid.port.bus.LivingIncomingDamageEvent;
+import net.sombrius.thedeepvoid.port.bus.LivingDamageEvent;
 import net.sombrius.thedeepvoid.entity.GiantShadowHandEntity;
 import net.sombrius.thedeepvoid.entity.LastingShadowHandEntity;
 import net.sombrius.thedeepvoid.entity.ShadowHandEntity;
@@ -45,6 +46,31 @@ public class LightAttackedProcedure {
 	public static void onEntityAttacked(LivingIncomingDamageEvent event) {
 		if (event.getEntity() != null) {
 			execute(event, event.getEntity().level(), event.getEntity().getX(), event.getEntity().getY(), event.getEntity().getZ(), event.getEntity(), event.getSource().getEntity(), event.getAmount());
+		}
+	}
+
+	/**
+	 * Port (issue #6): a Soul Orb near the player breaks only when a hit reaches the player's health. The original
+	 * broke it in the attack event, before the shield and the hurt cooldown, so blocked and ignored hits broke it too.
+	 */
+	@SubscribeEvent
+	public static void onEntityDamaged(LivingDamageEvent.Post event) {
+		Entity entity = event.getEntity();
+		if (!(entity instanceof Player) || event.getSource().getEntity() == null || event.getNewDamage() <= 0)
+			return;
+		LevelAccessor world = entity.level();
+		if (entity instanceof Player && !world.getEntitiesOfClass(SoulOrbEntity.class, AABB.ofSize(new Vec3((entity.getX()), (entity.getY()), (entity.getZ())), 8, 8, 8), e -> true).isEmpty()) {
+			{
+				final Vec3 _center = new Vec3((entity.getX()), (entity.getY()), (entity.getZ()));
+				List<Entity> _entfound = world.getEntitiesOfClass(Entity.class, new AABB(_center, _center).inflate(8 / 2d), e -> true).stream().sorted(Comparator.comparingDouble(_entcnd -> _entcnd.distanceToSqr(_center))).toList();
+				for (Entity entityiterator : _entfound) {
+					if (entityiterator instanceof SoulOrbEntity) {
+						world.levelEvent(2001, BlockPos.containing(entityiterator.getX(), entityiterator.getY(), entityiterator.getZ()), Block.getId(Blocks.BLUE_ICE.defaultBlockState()));
+						if (!entityiterator.level().isClientSide())
+							entityiterator.discard();
+					}
+				}
+			}
 		}
 	}
 
@@ -122,19 +148,6 @@ public class LightAttackedProcedure {
 				} else {
 					if (entity instanceof LivingEntity _entity && !_entity.level().isClientSide())
 						_entity.addEffect(new MobEffectInstance(TheDeepVoidModMobEffects.HEAVY.holder(), 140, 0));
-				}
-			}
-		}
-		if (entity instanceof Player && !world.getEntitiesOfClass(SoulOrbEntity.class, AABB.ofSize(new Vec3((entity.getX()), (entity.getY()), (entity.getZ())), 8, 8, 8), e -> true).isEmpty()) {
-			{
-				final Vec3 _center = new Vec3((entity.getX()), (entity.getY()), (entity.getZ()));
-				List<Entity> _entfound = world.getEntitiesOfClass(Entity.class, new AABB(_center, _center).inflate(8 / 2d), e -> true).stream().sorted(Comparator.comparingDouble(_entcnd -> _entcnd.distanceToSqr(_center))).toList();
-				for (Entity entityiterator : _entfound) {
-					if (entityiterator instanceof SoulOrbEntity) {
-						world.levelEvent(2001, BlockPos.containing(entityiterator.getX(), entityiterator.getY(), entityiterator.getZ()), Block.getId(Blocks.BLUE_ICE.defaultBlockState()));
-						if (!entityiterator.level().isClientSide())
-							entityiterator.discard();
-					}
 				}
 			}
 		}

@@ -9,7 +9,8 @@ cd "$(dirname "$0")/.."
 . tools/watchdog.sh
 LOADER=${LOADER:-neoforge}
 case $LOADER in
-	neoforge) PROC='fml.modFolders=the_deep_void' ;;
+	# the worktree's own dev process only: a run in another worktree of this repo has the same mod id
+	neoforge) PROC="fml\.modFolders=the_deep_void%%$(printf '%s' "$PWD" | sed 's/[.+]/\\&/g')/" ;;
 	fabric) PROC="fabric\.dli\.config=.*$(basename "$PWD" | sed 's/ /@@0020/g; s/[.+]/\\&/g')/" ;;
 	*) echo "LOADER must be neoforge or fabric"; exit 2 ;;
 esac

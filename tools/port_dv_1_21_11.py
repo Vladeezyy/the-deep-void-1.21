@@ -170,8 +170,13 @@ def armor(s):
         mat = re.search(r'\}\), (\d+), (.*?), \(\) -> (Ingredient\.of\(.*?\)),\s*List\.of\(new ArmorMaterial\.Layer\(Identifier\.parse\("([^"]+)"\)\)\), ([\d.]+f), ([\d.]+f)\);', body, re.S)
         enchant, sound, ingredient, layer, tough, kb = mat.groups()
         name = re.search(r'registerHelper\.register\(Identifier\.parse\("the_deep_void:(\w+)"\)', body).group(1)
-        dur = re.search(r'ArmorItem\.Type\.\w+\.getDurability\((\d+)\)', s)
-        durability = dur.group(1) if dur else '0'
+        # the durability factor: humanoidArmor() sets the durability from it and replaces any durability set before
+        # (issue #8: with 0 every armor piece broke on its first hit). 1.21.1 has it on the pieces as a number
+        # (.durability(880) = 11 * 80) or, for the wings, as type.getDurability(37).
+        dur = re.search(r'(?:ArmorItem\.Type\.\w+|\btype)\.getDurability\((\d+)\)', s)
+        piece = re.search(r'super\(ArmorItem\.Type\.(\w+), [^;]*?\.durability\((\d+)\)', s)
+        base = {'HELMET': 11, 'CHESTPLATE': 16, 'LEGGINGS': 15, 'BOOTS': 13}
+        durability = dur.group(1) if dur else str(int(piece.group(2)) // base[piece.group(1)]) if piece else '0'
         ARMOR_ASSETS[name] = layer
         defense_map = 'Map.of(' + ', '.join(f'ArmorType.{k}, {v}' for k, v in defense.items()) + ')'
         decl = (f'\n\tpublic static final ArmorMaterial ARMOR_MATERIAL = new ArmorMaterial({durability}, {defense_map}, {enchant}, {sound}, {tough}, {kb}, {repair_tag(ingredient)},\n'
@@ -179,7 +184,7 @@ def armor(s):
         s = s[:m.start()] + decl + s[m.end():]
         s = s.replace(reg.group(0), '\n')
         s = re.sub(r'(public (?:abstract )?class \w+ extends )ArmorItem\b', r'\1Item', s)
-        s = re.sub(r'\n\t\tsuper\(ARMOR_MATERIAL, type, properties\);', '\n\t\tsuper(properties.humanoidArmor(ARMOR_MATERIAL, type));', s)
+        s = re.sub(r'\n\t\tsuper\(ARMOR_MATERIAL, type, properties(?:\.durability\(type\.getDurability\(\d+\)\))?\);', '\n\t\tsuper(properties.humanoidArmor(ARMOR_MATERIAL, type));', s)
         for imp in ('net.minecraft.world.item.equipment.ArmorMaterial', 'net.minecraft.world.item.equipment.ArmorType', 'net.minecraft.world.item.equipment.EquipmentAssets',
                     'net.minecraft.resources.ResourceKey', 'java.util.Map'):
             s = add_import(s, imp)

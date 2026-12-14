@@ -375,6 +375,29 @@ shorthands) after the earlier converters.
   checks with an orb riding the player: a hit into a raised shield and one in the hurt cooldown keep it, a hit that
   hurts breaks it.
 
+- Issue #8, 1.99.3.1.11 (all versions): the Mask of the Harvest of the Damned and the Soul Wings broke on the first
+  hit. Two causes. (1) All versions: durability 0 meant "not damageable" in 1.20.1 (`maxDamage > 0`), the original
+  writes it for the Soul Wings, the Sentient armor, the Tombstone, the Coffin; since 1.20.5 a `max_damage` component
+  of 0 breaks the item on its first damage. `port/PortDurability` removes `max_damage` from every item of the mod
+  whose default is 0 or less (once, in the default components event). (2) 1.21.11+: `Item.Properties.humanoidArmor()`
+  sets the durability from the material and replaces the one set before; `armor()` in `tools/port_dv_1_21_11.py`
+  looked for the factor as `getDurability(N)`, the 1.21.1 split has it as a number on the pieces (`.durability(880)`),
+  so ten armor sets got material durability 0 (Harvester and Weaver masks, Weaver robe, leggings, boots, All-Seeing,
+  Rotten Bone, Grim Rotten Bone, Dark Steel Bismuth Netherite, Sentient). The rule now derives the factor from the
+  pieces (880 / 11 = 80). Also 1.21.1: the Fly Wings had no durability at all (`tools/port_armor.py` put it on piece
+  classes only; the wings take the type from the registry), now 592 as in 1.20.1. Test: the server self-test writes
+  every item's max damage to `durability.txt`, `tools/servertest.sh` compares the damageable ones with
+  `tools/durability-expected.txt` (from the original's source, `tools/durability_expected.py`): 198 items equal.
+
+- Issue #6 again, 1.99.3.1.11 (1.21.11 and 26.x): a picked up Soul Orb vanished after a few blocks. Since 1.21.11
+  `Entity.startRiding` on the server refuses any vehicle whose type is not saved (`EntityType.canSerialize()`, false
+  for players), even with `force`; the client seated the orb, the server left it where it was, and it disappeared from
+  the player's view once out of tracking range. `mixins/EntityOrbRidesPlayerMixin` lets a Soul Orb ride a player, as in
+  the original. 1.21.1 has no such check. Test: `-Pscene=orb` (pick up, walk an L-shaped corridor, the orb rides the
+  player on both sides) and a check in `-Pscene=regress`.
+  The roof entrance of the Weaver of Souls' sepulcher is the original's: the structure file is byte-identical and the
+  original opens no exit after the fight.
+
 ## Known, unchanged from 1.20.1
 
 - Rotten bone pile deltas (vanilla `delta_feature`, size up to 16 + rim up to 8) can reach past the chunks a feature may

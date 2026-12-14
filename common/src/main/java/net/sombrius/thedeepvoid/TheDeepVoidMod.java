@@ -86,6 +86,8 @@ public class TheDeepVoidMod {
 		net.sombrius.thedeepvoid.network.WingsUpMessage.registerMessage(null);
 		EventIndex.register();
 		ModBus.add(ServerTickEvent.Post.class, EventPriority.NORMAL, TheDeepVoidMod::tick);
+		// issue #8: durability 0 of the original = unbreakable
+		net.sombrius.thedeepvoid.port.PortDurability.register();
 		// tools/servertest.sh only (the deepvoid.servertest property): the structures placed on level load
 		net.sombrius.thedeepvoid.port.PortServerTest.register();
 	}

@@ -67,7 +67,8 @@ public final class DevScene {
 	private static final boolean ITEMS = "items".equals(System.getProperty("deepvoid.scene"));
 	private static final boolean KEYS = "keys".equals(System.getProperty("deepvoid.scene"));
 	private static final boolean REGRESS = "regress".equals(System.getProperty("deepvoid.scene"));
-	private static final String WORLD = LANG_ONLY ? "dv_lang" : BENCH ? "dv_bench" : ITEMS ? "dv_items" : REGRESS ? "dv_regress" : "dv_scene";
+	private static final boolean ORB = "orb".equals(System.getProperty("deepvoid.scene"));
+	private static final String WORLD = LANG_ONLY ? "dv_lang" : BENCH ? "dv_bench" : ITEMS ? "dv_items" : REGRESS ? "dv_regress" : ORB ? "dv_orb" : "dv_scene";
 	private static final ResourceKey<Level> DEEP_VOID = ResourceKey.create(Registries.DIMENSION, Identifier.parse("the_deep_void:deep_void"));
 	private static final List<Pair<Integer, Consumer<Minecraft>>> STEPS = new ArrayList<>();
 	private static boolean opened;
@@ -90,6 +91,8 @@ public final class DevScene {
 			items();
 		} else if (REGRESS) {
 			regress();
+		} else if (ORB) {
+			orbWalk();
 		} else if (BENCH) {
 			PortBench.register();
 			bench();
@@ -273,6 +276,83 @@ public final class DevScene {
 	 * teleport sent WIN_GAME, which 1.21+ clients always answer with the credits). Issue #2: the mod's trim patterns and
 	 * materials on the smithing table, their armor sprites not the missing texture, {@code scene_trims_<n>.png}.
 	 */
+	private static int orbId = -1;
+
+	/** Issue #6: the player picks up a Soul Orb and walks an L-shaped corridor in survival; logs the orb on both sides. */
+	private static void orbWalk() {
+		net.sombrius.thedeepvoid.port.bus.ModBus.add(net.sombrius.thedeepvoid.port.bus.LivingIncomingDamageEvent.class, net.sombrius.thedeepvoid.port.bus.EventPriority.HIGHEST, e -> {
+			if (e.getEntity() instanceof net.sombrius.thedeepvoid.entity.SoulOrbEntity)
+				TheDeepVoidMod.LOGGER.info("[scene] orb damage {} from {} amount {}", e.getSource().getMsgId(), e.getSource().getEntity(), e.getAmount());
+		});
+		at(60, mc -> server(mc, p -> {
+			ServerLevel level = p.level().getServer().overworld();
+			// stone block x -2..12, y 120..123, z -2..22; air path (y 121-122): z 0..10 at x 0, x 0..10 at z 10, z 10..20 at x 10
+			for (int x = -2; x <= 12; x++)
+				for (int y = 120; y <= 123; y++)
+					for (int z = -2; z <= 22; z++) {
+						boolean path = y >= 121 && y <= 122 && (x == 0 && z >= 0 && z <= 10 || z == 10 && x >= 0 && x <= 10 || x == 10 && z >= 10 && z <= 20);
+						level.setBlock(new BlockPos(x, y, z), path ? net.minecraft.world.level.block.Blocks.AIR.defaultBlockState() : net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+					}
+			level.setBlock(new BlockPos(0, 121, 2), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+			p.setGameMode(GameType.SURVIVAL);
+			p.teleportTo(level, 0.5, 121, 0.5, java.util.Set.of(), 0F, 0F, true);
+			Entity orb = net.sombrius.thedeepvoid.init.TheDeepVoidModEntities.SOUL_ORB.get().spawn(level, new BlockPos(0, 121, 2), EntitySpawnReason.COMMAND);
+			orbId = orb.getId();
+			TheDeepVoidMod.LOGGER.info("[scene] orb spawned id {} at {}", orbId, orb.position());
+		}));
+		at(90, mc -> {
+			Entity orb = mc.level.getEntity(orbId);
+			TheDeepVoidMod.LOGGER.info("[scene] client orb before pickup: {}", orb);
+			if (orb != null)
+				mc.gameMode.interact(mc.player, orb, net.minecraft.world.InteractionHand.MAIN_HAND);
+		});
+		// walk: south (yaw 0) along x 0, east (yaw -90) along z 10, south along x 10, then look around
+		at(110, mc -> {
+			mc.player.setYRot(0F);
+			mc.options.keyUp.setDown(true);
+		});
+		at(150, mc -> mc.player.setYRot(-90F));
+		at(190, mc -> mc.player.setYRot(0F));
+		at(230, mc -> mc.options.keyUp.setDown(false));
+		for (int t = 240; t < 300; t += 4) {
+			float yaw = (t - 240) * 12F;
+			at(t, mc -> mc.player.setYRot(yaw));
+		}
+		at(300, mc -> {
+			mc.options.keyUp.setDown(true);
+			mc.player.setYRot(180F);
+		});
+		at(340, mc -> mc.player.setYRot(90F));
+		at(380, mc -> mc.player.setYRot(180F));
+		at(420, mc -> mc.options.keyUp.setDown(false));
+		for (int t = 92; t <= 430; t += 5)
+			at(t, DevScene::orbState);
+		at(440, mc -> {
+			boolean ok = orbAlive(mc);
+			TheDeepVoidMod.LOGGER.info("[scene] CHECK {} Soul Orb carried around corners: still on the player {}", ok ? "OK" : "FAIL", ok);
+		});
+		at(450, Minecraft::stop);
+	}
+
+	private static boolean orbAlive(Minecraft mc) {
+		ServerLevel level = mc.getSingleplayerServer().overworld();
+		Entity orb = level.getEntity(orbId);
+		return orb != null && !orb.isRemoved() && orb.getVehicle() instanceof Player;
+	}
+
+	private static void orbState(Minecraft mc) {
+		Entity client = mc.level.getEntity(orbId);
+		mc.getSingleplayerServer().execute(() -> {
+			ServerLevel level = mc.getSingleplayerServer().overworld();
+			Entity orb = level.getEntity(orbId);
+			ServerPlayer p = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
+			TheDeepVoidMod.LOGGER.info("[scene] orb t{} player {} | server: {} removed {} vehicle {} health {} dy {} inWall {} | client: {} passenger {}", tick, p.blockPosition().toShortString(),
+					orb != null, orb == null ? "-" : orb.getRemovalReason(), orb == null ? "-" : orb.getVehicle() == null ? "none" : orb.getVehicle().getName().getString(),
+					orb instanceof net.minecraft.world.entity.LivingEntity l ? l.getHealth() : -1, orb == null ? "-" : String.format("%.2f", orb.getY() - p.getY()), orb != null && orb.isInWall(),
+					client != null, client != null && client.isPassenger());
+		});
+	}
+
 	private static void regress() {
 		at(45, mc -> mc.options.hideGui = true);
 		at(50, DevScene::spyPackets);
@@ -365,6 +445,25 @@ public final class DevScene {
 			itemHooks(p);
 		}));
 		t += 45;
+		// issue #6 (1.21.11+: the server seated nothing on a player): a Soul Orb picked up with a right click rides the player on the server too
+		at(t, mc -> server(mc, p -> orbId = net.sombrius.thedeepvoid.init.TheDeepVoidModEntities.SOUL_ORB.get().spawn((ServerLevel) p.level(), p.blockPosition().south(2), EntitySpawnReason.COMMAND).getId()));
+		at(t + 10, mc -> {
+			Entity orb = mc.level.getEntity(orbId);
+			if (orb != null)
+				mc.gameMode.interact(mc.player, orb, net.minecraft.world.InteractionHand.MAIN_HAND);
+		});
+		at(t + 20, mc -> {
+			Entity client = mc.level.getEntity(orbId);
+			boolean clientRides = client != null && client.getVehicle() == mc.player;
+			server(mc, p -> {
+				Entity orb = p.level().getEntity(orbId);
+				boolean serverRides = orb != null && orb.getVehicle() == p;
+				TheDeepVoidMod.LOGGER.info("[scene] CHECK {} Soul Orb picked up: rides the player on the server {}, on the client {}", serverRides && clientRides ? "OK" : "FAIL", serverRides, clientRides);
+				if (orb != null)
+					orb.discard();
+			});
+		});
+		t += 30;
 		at(t, mc -> TheDeepVoidMod.LOGGER.info("[scene] CHECK {} End Poem: WIN_GAME packets {}, screen open {} times", WIN_GAME_PACKETS.get() == 0 && credits == 0 ? "OK" : "FAIL",
 				WIN_GAME_PACKETS.get(), credits));
 		at(t + 10, Minecraft::stop);

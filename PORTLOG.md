@@ -331,7 +331,8 @@ NeoForge 26.2.0.93, Fabric API 0.161.0, GeckoLib 5.5.6, JEI 30.48. Repeatable fr
   hit. Two causes. (1) All versions: durability 0 meant "not damageable" in 1.20.1 (`maxDamage > 0`), the original
   writes it for the Soul Wings, the Sentient armor, the Tombstone, the Coffin; since 1.20.5 a `max_damage` component
   of 0 breaks the item on its first damage. `port/PortDurability` removes `max_damage` from every item of the mod
-  whose default is 0 or less (once, in the default components event). (2) 1.21.11+: `Item.Properties.humanoidArmor()`
+  whose default is 0 or less (once, in the default components event; on 26.x the patch reads the value itself:
+  NeoForge binds the components after the event, `item.components()` there throws "Components not bound yet"). (2) 1.21.11+: `Item.Properties.humanoidArmor()`
   sets the durability from the material and replaces the one set before; `armor()` in `tools/port_dv_1_21_11.py`
   looked for the factor as `getDurability(N)`, the 1.21.1 split has it as a number on the pieces (`.durability(880)`),
   so ten armor sets got material durability 0 (Harvester and Weaver masks, Weaver robe, leggings, boots, All-Seeing,

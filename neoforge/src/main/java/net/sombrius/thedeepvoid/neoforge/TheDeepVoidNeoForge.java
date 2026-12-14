@@ -98,6 +98,11 @@ public final class TheDeepVoidNeoForge {
 						builder.set(type, null);
 						return this;
 					}
+
+					@Override
+					public <T> T get(DataComponentType<? extends T> type) {
+						return builder.get(type);
+					}
 				})))));
 		modBus.addListener(TheDeepVoidNeoForge::registerCapabilities);
 

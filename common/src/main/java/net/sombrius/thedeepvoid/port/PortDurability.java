@@ -28,9 +28,12 @@ public final class PortDurability {
 		for (Item item : BuiltInRegistries.ITEM) {
 			if (!TheDeepVoidMod.MODID.equals(BuiltInRegistries.ITEM.getKey(item).getNamespace()))
 				continue;
-			Integer max = item.components().get(DataComponents.MAX_DAMAGE);
-			if (max != null && max <= 0)
-				event.modify(item, builder -> builder.remove(DataComponents.MAX_DAMAGE));
+			// 26.x: the components are bound after this event, so the patch reads the value it changes
+			event.modify(item, builder -> {
+				Integer max = builder.get(DataComponents.MAX_DAMAGE);
+				if (max != null && max <= 0)
+					builder.remove(DataComponents.MAX_DAMAGE);
+			});
 		}
 	}
 }

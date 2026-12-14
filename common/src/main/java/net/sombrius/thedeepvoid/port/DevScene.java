@@ -508,6 +508,12 @@ public final class DevScene {
 			itemHooks(p);
 		}));
 		t += 45;
+		// hovers: a falling player leaves the reach of the orb before the server gets the click
+		at(t - 5, mc -> server(mc, p -> {
+			p.getAbilities().flying = true;
+			p.onUpdateAbilities();
+			p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+		}));
 		// issue #6 (1.21.11+: the server seated nothing on a player): a Soul Orb picked up with a right click rides the player on the server too
 		at(t, mc -> server(mc, p -> orbId = net.sombrius.thedeepvoid.init.TheDeepVoidModEntities.SOUL_ORB.get().spawn((ServerLevel) p.level(), p.blockPosition().south(2), EntitySpawnReason.COMMAND).getId()));
 		at(t + 10, mc -> {
@@ -522,6 +528,8 @@ public final class DevScene {
 				Entity orb = p.level().getEntity(orbId);
 				boolean serverRides = orb != null && orb.getVehicle() == p;
 				TheDeepVoidMod.LOGGER.info("[scene] CHECK {} Soul Orb picked up: rides the player on the server {}, on the client {}", serverRides && clientRides ? "OK" : "FAIL", serverRides, clientRides);
+				if (!serverRides)
+					TheDeepVoidMod.LOGGER.info("[scene] orb on the server: {}, vehicle {}, player at {}, passengers {}", orb, orb == null ? null : orb.getVehicle(), p.position(), p.getPassengers());
 				if (orb != null)
 					orb.discard();
 			});

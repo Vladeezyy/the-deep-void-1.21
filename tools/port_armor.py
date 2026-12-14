@@ -79,6 +79,9 @@ def convert(s):
         d = dur_arr[SLOT_INDEX[typ]] * dur_mul
         return 'super(ArmorItem.Type.%s, new Item.Properties().durability(%d)' % (typ, d)
     s = re.sub(r'super\(ArmorItem\.Type\.(\w+), new Item\.Properties\(\)', piece, s)
+    # no piece classes (the wings: the registry passes the type): durability from the type, as ArmorItem did in 1.20.1
+    if 'public static class' not in s and dur_mul and dur_arr == [13, 15, 16, 11]:
+        s = s.replace('super(ARMOR_MATERIAL, type, properties);', 'super(ARMOR_MATERIAL, type, properties.durability(type.getDurability(%d)));' % dur_mul)
 
     def tex(mm):
         cls_start = s.rfind('public static class', 0, mm.start())

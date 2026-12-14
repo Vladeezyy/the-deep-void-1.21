@@ -101,6 +101,12 @@ public final class TheDeepVoidFabric implements ModInitializer {
 					builder.set(type, null);
 					return this;
 				}
+
+				@Override
+				public <T> T get(DataComponentType<? extends T> type) {
+					// Fabric binds the item's components again before each patch; the vanilla builder has no getter
+					return item.asItem().components().get(type);
+				}
 			}))));
 		});
 		fuelAndFlammability();

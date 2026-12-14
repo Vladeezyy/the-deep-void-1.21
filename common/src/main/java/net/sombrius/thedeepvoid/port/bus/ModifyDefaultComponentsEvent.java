@@ -14,6 +14,9 @@ public class ModifyDefaultComponentsEvent extends Event {
 		<T> Builder set(DataComponentType<T> type, T value);
 
 		Builder remove(DataComponentType<?> type);
+
+		/** The value set so far: the item's own default, then earlier changes (26.x: item.components() is not bound yet) */
+		<T> T get(DataComponentType<? extends T> type);
 	}
 
 	public interface Sink {

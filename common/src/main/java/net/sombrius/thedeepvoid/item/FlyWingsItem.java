@@ -69,7 +69,7 @@ public class FlyWingsItem extends ArmorItem implements GeoItem, net.sombrius.the
 	}
 
 	public FlyWingsItem(ArmorItem.Type type, Item.Properties properties) {
-		super(ARMOR_MATERIAL, type, properties);
+		super(ARMOR_MATERIAL, type, properties.durability(type.getDurability(37)));
 	}
 
 	public IClientItemExtensions clientExtensions() {

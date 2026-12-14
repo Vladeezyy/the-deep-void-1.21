@@ -87,6 +87,18 @@ Fabric Loader 0.19.5 везде. GeckoLib 5.5 для 26.x — с Modrinth Maven 
   `LivingDamageEvent.Post` (NeoForge — своё событие, на 26.x `getHealthDamage()`; Fabric — `CombatTrackerMixin` на
   `CombatTracker.recordDamage`) ломает сферы только от урона, дошедшего до здоровья. Сцена `-Pscene=regress`: +3 проверки.
   На 1.21.11 в этот выпуск вошёл и сдвиг озёр −4 из 1.99.3.1.9.
+- **1.99.3.1.11** (2026-12-14, все версии, **не выпущен**, ждёт одобрения владельца): issue #8 — маска Harvester и
+  Soul Wings ломались от первого удара. (1) Все версии: прочность 0 в оригинале = «неломаемый» (1.20.1), с 1.20.5
+  компонент `max_damage` 0 ломает предмет сразу — `port/PortDurability` убирает его у предметов мода (Soul Wings,
+  Sentient, Tombstone, Coffin). (2) 1.21.11+: `humanoidArmor()` затирал прочность нулём у 10 комплектов брони
+  (`armor()` в `port_dv_1_21_11.py` не находил множитель) — множитель теперь из частей брони. На 1.21.1 у Fly Wings
+  не было прочности вовсе (`port_armor.py`), теперь 592. Серверный тест пишет `durability.txt`, `servertest.sh`
+  сверяет с `tools/durability-expected.txt` (из исходников оригинала). Issue #6 снова (1.21.11+): с 1.21.11 сервер не
+  сажает ничего на игрока (`EntityType.canSerialize()`), сфера садилась только на клиенте и пропадала за пару
+  поворотов — `mixins/EntityOrbRidesPlayerMixin`. Сцены `-Pscene=orb` и проверка в `-Pscene=regress`. Вход в
+  гробницу Ткача через крышу — как в оригинале (структура совпадает побайтно). Краш генерации с CurseForge
+  (novyblueofficial, 1.99.3.1.8, NeoForge 1.21.1): по стеку тот же сбой, что #7 (озёра), исправленный в 1.99.3.1.9;
+  со сборкой игрока не проверено — в стеке The Beyond (его миксин `LakeFeature` озёра не сдвигает), списка модов нет.
 
 ## Как работать
 - Конвейеры повторяемы от оригиналов: 1.21.1 — `tools/restore_common.sh` + `tools/port_multiloader.py`;

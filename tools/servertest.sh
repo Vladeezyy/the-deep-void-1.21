@@ -38,9 +38,21 @@ start() {
 
 kill_dev
 mkdir -p $LOADER/run && echo "eula=true" > $LOADER/run/eula.txt
-rm -rf $LOADER/run/world
+rm -rf $LOADER/run/world $LOADER/run/durability.txt
 start fresh build-server-$LOADER.log
 rc=$?
+# issue #8: the max damage of every item (the self-test writes durability.txt) against the original's values
+if [ -f $LOADER/run/durability.txt ]; then
+	# damageable items only (an item that breaks at once fails in the self-test itself)
+	grep -v ' 0$' tools/durability-expected.txt > build-durability-expected.tmp
+	grep -v ' 0$' $LOADER/run/durability.txt > build-durability-$LOADER.tmp
+	if diff build-durability-expected.tmp build-durability-$LOADER.tmp > build-durability-$LOADER.diff; then
+		echo "durability: $(grep -vc ' 0$' $LOADER/run/durability.txt) damageable items as in the original"
+	else
+		echo "durability: differs from the original (< original, > port)"; grep '^[<>]' build-durability-$LOADER.diff | head -40
+		rc=1
+	fi
+fi
 if [ $rc -eq 0 ] && [ -n "$RESTART" ]; then
 	start restart build-server-$LOADER-restart.log
 	rc=$?

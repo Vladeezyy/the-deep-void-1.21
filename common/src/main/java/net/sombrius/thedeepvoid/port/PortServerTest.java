@@ -19,7 +19,15 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.BlockPos;
 
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Item;
+import net.minecraft.core.registries.BuiltInRegistries;
+
 import java.util.List;
+import java.util.Collections;
+import java.nio.file.Path;
+import java.nio.file.Files;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Field;
@@ -69,11 +77,38 @@ public final class PortServerTest {
 		TheDeepVoidMod.LOGGER.info("[servertest] map variables: CultTemplePlaced={} WeaverTemplePlaced={} pitPlaced={}", vars.CultTemplePlaced, vars.WeaverTemplePlaced, vars.pitPlaced);
 		if (!vars.WeaverTemplePlaced || !vars.pitPlaced || !vars.CultTemplePlaced && DeepVoidConfigConfiguration.PLACECULTTEMPLE.get())
 			failures.add("map variables");
+		durability(failures);
 		if (failures.isEmpty())
 			TheDeepVoidMod.LOGGER.info("[servertest] PASS ({})", MODE);
 		else
 			TheDeepVoidMod.LOGGER.error("[servertest] FAIL ({}): {}", MODE, String.join(", ", failures));
 		server.halt(false);
+	}
+
+	/**
+	 * Issue #8: writes the max damage of every item of the mod (0: not damageable) to {@code durability.txt} in the
+	 * server folder; {@code tools/servertest.sh} compares it with {@code tools/durability-expected.txt}, the values of
+	 * the original. An item that would break on its first damage (max damage 0) fails here.
+	 */
+	private static void durability(List<String> failures) {
+		List<String> lines = new ArrayList<>();
+		for (Item item : BuiltInRegistries.ITEM) {
+			String id = BuiltInRegistries.ITEM.getKey(item).toString();
+			if (!id.startsWith(TheDeepVoidMod.MODID + ":"))
+				continue;
+			ItemStack stack = new ItemStack(item);
+			boolean damageable = stack.isDamageableItem();
+			if (damageable && stack.getMaxDamage() <= 0)
+				failures.add(id + " breaks on its first damage");
+			lines.add(id.substring(TheDeepVoidMod.MODID.length() + 1) + " " + (damageable ? stack.getMaxDamage() : 0));
+		}
+		Collections.sort(lines);
+		try {
+			Files.write(Path.of("durability.txt"), lines);
+		} catch (IOException e) {
+			failures.add("durability.txt: " + e);
+		}
+		TheDeepVoidMod.LOGGER.info("[servertest] durability of {} items in durability.txt", lines.size());
 	}
 
 	private static ResourceKey<Level> dimension(String name) {

@@ -39,6 +39,13 @@ start() {
 
 kill_dev
 mkdir -p $LOADER/run && echo "eula=true" > $LOADER/run/eula.txt
+# a port of this worktree and loader: dev servers of other projects take 25565 ("FAILED TO BIND TO PORT")
+PORT=$((30000 + $(printf '%s' "$PWD $LOADER" | cksum | cut -d' ' -f1) % 20000))
+if [ -f $LOADER/run/server.properties ]; then
+	sed -i '' -e "s/^server-port=.*/server-port=$PORT/" $LOADER/run/server.properties
+else
+	echo "server-port=$PORT" > $LOADER/run/server.properties
+fi
 rm -rf $LOADER/run/world $LOADER/run/durability.txt
 start fresh build-server-$LOADER.log
 rc=$?

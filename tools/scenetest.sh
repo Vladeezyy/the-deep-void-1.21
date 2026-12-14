@@ -11,7 +11,8 @@ case $LOADER in
 	fabric) PROC="fabric\.dli\.config=.*$(basename "$PWD" | sed 's/ /@@0020/g; s/[.+]/\\&/g')/" ;;
 	*) echo "LOADER must be neoforge or fabric"; exit 2 ;;
 esac
-kill_dev() { pkill -f "$PROC" 2>/dev/null; }
+# a client stuck in world loading ignores SIGTERM (its shutdown hook waits for the server thread)
+kill_dev() { pkill -f "$PROC" 2>/dev/null && sleep 5; pkill -9 -f "$PROC" 2>/dev/null; }
 LOG=build-scene-$LOADER.log
 rm -rf $LOADER/run/saves/dv_scene $LOADER/run/saves/dv_items $LOADER/run/saves/dv_regress $LOADER/run/saves/dv_orb $LOG
 find $LOADER/run/screenshots -name 'scene_*.png' -delete 2>/dev/null

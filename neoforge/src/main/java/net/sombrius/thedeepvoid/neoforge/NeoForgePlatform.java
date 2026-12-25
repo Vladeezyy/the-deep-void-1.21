@@ -1,12 +1,15 @@
 package net.sombrius.thedeepvoid.neoforge;
 
+import net.neoforged.neoforge.common.SoundActions;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.core.HolderGetter;
+
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
@@ -43,14 +46,12 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.Registry;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.BlockPos;
 
 import net.sombrius.thedeepvoid.port.platform.Platform;
 import net.sombrius.thedeepvoid.port.neo.IPayloadHandler;
 import net.sombrius.thedeepvoid.port.neo.IPayloadContext;
 import net.sombrius.thedeepvoid.network.TheDeepVoidModVariables;
-import net.sombrius.thedeepvoid.init.TheDeepVoidModFluidTypes;
 import net.sombrius.thedeepvoid.TheDeepVoidMod;
 
 import javax.annotation.Nullable;
@@ -88,7 +89,7 @@ public final class NeoForgePlatform implements Platform {
 				}
 			}).build());
 
-	private static HolderLookup.Provider registries(IAttachmentHolder holder) {
+	private static HolderGetter.Provider registries(IAttachmentHolder holder) {
 		if (holder instanceof net.minecraft.world.entity.Entity entity)
 			return entity.registryAccess();
 		MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
@@ -98,7 +99,6 @@ public final class NeoForgePlatform implements Platform {
 	static void registerAll(IEventBus modBus) {
 		REGISTERS.values().forEach(register -> register.register(modBus));
 		ATTACHMENT_TYPES.register(modBus);
-		TheDeepVoidModFluidTypes.REGISTRY.register(modBus);
 		modBus.addListener((RegisterPayloadHandlersEvent event) -> {
 			PayloadRegistrar registrar = event.registrar(TheDeepVoidMod.MODID);
 			PAYLOADS.forEach(payload -> payload.accept(registrar));
@@ -113,6 +113,11 @@ public final class NeoForgePlatform implements Platform {
 	@Override
 	public <R, T extends R> void register(ResourceKey<? extends Registry<R>> registry, Identifier id, Supplier<? extends T> factory) {
 		registerFor(registry).register(id.getPath(), factory);
+	}
+
+	@Override
+	public <R> void alias(ResourceKey<? extends Registry<R>> registry, Identifier from, Identifier to) {
+		registerFor(registry).addAlias(from, to);
 	}
 
 	@Override
@@ -206,7 +211,28 @@ public final class NeoForgePlatform implements Platform {
 
 	@Override
 	public void openMenu(ServerPlayer player, MenuProvider provider, Consumer<RegistryFriendlyByteBuf> extraData) {
-		player.openMenu(provider, extraData);
+		// 26.4: the provider itself writes the extra data
+		player.openMenu(new MenuProvider() {
+			@Override
+			public net.minecraft.network.chat.Component getDisplayName() {
+				return provider.getDisplayName();
+			}
+
+			@Override
+			public AbstractContainerMenu createMenu(int id, net.minecraft.world.entity.player.Inventory inventory, net.minecraft.world.entity.player.Player opener) {
+				return provider.createMenu(id, inventory, opener);
+			}
+
+			@Override
+			public boolean shouldTriggerClientSideContainerClosingOnOpen() {
+				return provider.shouldTriggerClientSideContainerClosingOnOpen();
+			}
+
+			@Override
+			public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
+				extraData.accept(buffer);
+			}
+		});
 	}
 
 	@Override
@@ -215,18 +241,10 @@ public final class NeoForgePlatform implements Platform {
 	}
 
 	@Override
-	@Nullable
-	public Object fluidType(String name) {
-		for (var entry : TheDeepVoidModFluidTypes.REGISTRY.getEntries()) {
-			if (entry.getId().getPath().equals(name))
-				return entry.get();
-		}
-		return null;
-	}
-
-	@Override
-	public boolean fluidConvertsToSource(Fluid fluid) {
-		return fluid instanceof net.sombrius.thedeepvoid.port.neo.BaseFlowingFluid base && base.fluidTypeObject() instanceof FluidType type && type.canConvertToSource(fluid.defaultFluidState(), null, BlockPos.ZERO);
+	public Fluid.Properties fluidProperties(String name, Fluid.Properties properties) {
+		boolean ichor = name.equals("liquid_ichor");
+		return properties.canExtinguish(true).supportsBoating(true).canHydrate(true).lightEmission(ichor ? 5 : 0).sound(SoundActions.BUCKET_EMPTY, ichor ? SoundEvents.BUCKET_EMPTY_LAVA : SoundEvents.BUCKET_EMPTY)
+				.sound(SoundActions.FLUID_VAPORIZE, SoundEvents.FIRE_EXTINGUISH);
 	}
 
 	@Override

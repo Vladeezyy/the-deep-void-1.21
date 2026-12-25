@@ -11,7 +11,6 @@ import net.minecraft.world.level.Explosion;
 import net.sombrius.thedeepvoid.procedures.HookEndTickProcedure;
 import net.sombrius.thedeepvoid.init.TheDeepVoidModEntities;
 
-import net.minecraft.core.registries.BuiltInRegistries;
 
 import net.minecraft.world.level.Level;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.AbstractThrownPotion;
@@ -29,7 +28,6 @@ import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.resources.Identifier;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.Packet;
 
@@ -62,12 +60,12 @@ public class HookEndEntity extends Monster {
 
 	@Override
 	public SoundEvent getHurtSound(DamageSource ds) {
-		return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("intentionally_empty"));
+		return null;
 	}
 
 	@Override
 	public SoundEvent getDeathSound() {
-		return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("intentionally_empty"));
+		return null;
 	}
 
 	@Override

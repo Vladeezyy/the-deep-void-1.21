@@ -2,18 +2,18 @@
 
 <img src="docs/images/logo.png" width="160" alt="The Deep Void logo">
 
-# The Deep Void — NeoForge & Fabric, Minecraft 1.21.1 – 26.3
+# The Deep Void — NeoForge & Fabric, Minecraft 1.21.1 – 26.4
 
 **Fall through the bedrock. Something down there has been waiting.**
 
-[![Minecraft 1.21.1 · 1.21.11 · 26.1.2 · 26.2 · 26.3](https://img.shields.io/badge/Minecraft-1.21.1%20%C2%B7%201.21.11%20%C2%B7%2026.1.2%20%C2%B7%2026.2%20%C2%B7%2026.3-3c8527)](https://www.minecraft.net)
+[![Minecraft 1.21.1 · 1.21.11 · 26.1.2 · 26.2 · 26.3 · 26.4](https://img.shields.io/badge/Minecraft-1.21.1%20%C2%B7%201.21.11%20%C2%B7%2026.1.2%20%C2%B7%2026.2%20%C2%B7%2026.3%20%C2%B7%2026.4-3c8527)](https://www.minecraft.net)
 [![NeoForge](https://img.shields.io/badge/NeoForge-e0682b)](https://neoforged.net)
 [![Fabric](https://img.shields.io/badge/Fabric-dbd0b4)](https://fabricmc.net)
 [![requires GeckoLib](https://img.shields.io/badge/requires-GeckoLib-8a2be2)](https://modrinth.com/mod/geckolib)
 [![License LGPL-3.0](https://img.shields.io/badge/license-LGPL--3.0-blue)](LICENSE)
 
 An unofficial port of **[The Deep Void](https://www.curseforge.com/minecraft/mc-mods/the-deep-void)** v1.99.3.1
-by **Sombrius** from Forge 1.20.1 to **NeoForge and Fabric** for Minecraft **1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3**,
+by **Sombrius** from Forge 1.20.1 to **NeoForge and Fabric** for Minecraft **1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 and 26.4**,
 with all of its content.
 
 </div>
@@ -62,6 +62,7 @@ One jar per Minecraft version and loader ([releases](../../releases)): `the-deep
 - **Minecraft 26.1.2** — NeoForge 26.1.2.125+ or Fabric with Fabric API; GeckoLib 5.5.2+; Java 25.
 - **Minecraft 26.2** — NeoForge 26.2.0.93+ or Fabric with Fabric API; GeckoLib 5.5.6+; Java 25.
 - **Minecraft 26.3** — NeoForge 26.3.0.99+ or Fabric with Fabric API; GeckoLib 5.5.7+; Java 25.
+- **Minecraft 26.4, 26.4.1** — NeoForge 26.4.0.34-beta+ or Fabric Loader 0.20.1+ with Fabric API; GeckoLib 5.6+; Java 25.
 - **[GeckoLib](https://modrinth.com/mod/geckolib)** — the build for your loader and Minecraft version.
 
 Needed on both the client and the server. **JEI** is optional (custom recipe categories).
@@ -100,7 +101,7 @@ The full list (with the reasons) is in **[PORTLOG.md](PORTLOG.md)**.
 - **The Deep Void** — made by **Sombrius** (The Deep Void Team) with MCreator ·
   [CurseForge](https://www.curseforge.com/minecraft/mc-mods/the-deep-void) ·
   [source & wiki](https://github.com/TroupeMaster/TheDeepVoid). All the content, art, sounds and ideas are theirs.
-- **Port** to NeoForge and Fabric, Minecraft 1.21.1 – 26.3 — [Vladeezyy](https://github.com/Vladeezyy).
+- **Port** to NeoForge and Fabric, Minecraft 1.21.1 – 26.4 — [Vladeezyy](https://github.com/Vladeezyy).
 - Bugs of **this port**: [issues](../../issues). Please don't report port bugs to the original author.
 
 This port: **LGPL-3.0-only** ([LICENSE](LICENSE), GPL-3.0 text in [COPYING](licenses/COPYING)), Copyright (c) 2026 Vladeezyy. The original The Deep Void is under the MIT License; its text and copyright notice are kept in [LICENSE-MIT](licenses/LICENSE-MIT). Forks and modified versions must stay open under the same license and credit the authors. Please download the mod only from the official release pages.
@@ -115,7 +116,7 @@ This port: **LGPL-3.0-only** ([LICENSE](LICENSE), GPL-3.0 text in [COPYING](lice
 **Провалитесь сквозь бедрок. Там, внизу, вас уже ждут.**
 
 Неофициальный порт мода **[The Deep Void](https://www.curseforge.com/minecraft/mc-mods/the-deep-void)** v1.99.3.1
-от **Sombrius** с Forge 1.20.1 на **NeoForge и Fabric** для Minecraft **1.21.1, 1.21.11, 26.1.2, 26.2 и 26.3** — со всем
+от **Sombrius** с Forge 1.20.1 на **NeoForge и Fabric** для Minecraft **1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 и 26.4** — со всем
 содержимым.
 
 <details>
@@ -158,6 +159,7 @@ The Deep Void добавляет хоррор-измерение под бедр
 - **Minecraft 26.1.2** — NeoForge 26.1.2.125+ или Fabric с Fabric API; GeckoLib 5.5.2+; Java 25.
 - **Minecraft 26.2** — NeoForge 26.2.0.93+ или Fabric с Fabric API; GeckoLib 5.5.6+; Java 25.
 - **Minecraft 26.3** — NeoForge 26.3.0.99+ или Fabric с Fabric API; GeckoLib 5.5.7+; Java 25.
+- **Minecraft 26.4, 26.4.1** — NeoForge 26.4.0.34-beta+ или Fabric Loader 0.20.1+ с Fabric API; GeckoLib 5.6+; Java 25.
 - **[GeckoLib](https://modrinth.com/mod/geckolib)** — сборка под ваш загрузчик и версию Minecraft.
 
 Нужен и на клиенте, и на сервере. **JEI** — по желанию (свои категории рецептов).
@@ -204,7 +206,7 @@ English · Русский · Українська · Deutsch · 简体中文 · 
 - **The Deep Void** — автор **Sombrius** (The Deep Void Team), сделан в MCreator ·
   [CurseForge](https://www.curseforge.com/minecraft/mc-mods/the-deep-void) ·
   [исходники и вики](https://github.com/TroupeMaster/TheDeepVoid). Всё содержимое, графика, звуки и идеи — их.
-- **Порт** на NeoForge и Fabric, Minecraft 1.21.1 – 26.3 — [Vladeezyy](https://github.com/Vladeezyy).
+- **Порт** на NeoForge и Fabric, Minecraft 1.21.1 – 26.4 — [Vladeezyy](https://github.com/Vladeezyy).
 - Ошибки **этого порта** — в [issues](../../issues). Пожалуйста, не отправляйте ошибки порта автору оригинала.
 
 Этот порт: **LGPL-3.0-only** ([LICENSE](LICENSE), текст GPL-3.0 в [COPYING](licenses/COPYING)), Copyright (c) 2026 Vladeezyy. Оригинальный The Deep Void — под лицензией MIT, её текст и копирайт сохранены в [LICENSE-MIT](licenses/LICENSE-MIT). Форки и изменённые версии обязаны оставаться открытыми под той же лицензией и указывать авторов. Пожалуйста, скачивайте мод только со страниц официальных релизов.

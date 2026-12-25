@@ -1,5 +1,7 @@
 package net.sombrius.thedeepvoid.block.entity;
 
+import net.minecraft.core.HolderGetter;
+
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import io.netty.buffer.Unpooled;
@@ -7,7 +9,6 @@ import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
@@ -54,7 +55,7 @@ public class SoulForgeBlockEntity extends RandomizableContainerBlockEntity imple
 	}
 
 	@Override
-	public CompoundTag getUpdateTag(HolderLookup.Provider lookupProvider) {
+	public CompoundTag getUpdateTag(HolderGetter.Provider lookupProvider) {
 		return this.saveWithFullMetadata(lookupProvider);
 	}
 

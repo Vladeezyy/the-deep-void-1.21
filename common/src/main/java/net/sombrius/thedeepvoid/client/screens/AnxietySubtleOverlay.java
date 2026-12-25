@@ -1,7 +1,8 @@
 
 package net.sombrius.thedeepvoid.client.screens;
 
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
@@ -31,7 +32,7 @@ public class AnxietySubtleOverlay {
 			z = entity.getZ();
 		}
 		if (AnxietySubtleProcedureProcedure.execute(world, x, y, z, entity)) {
-			event.getGuiGraphics().blit(RenderPipelines.GUI_TEXTURED, Identifier.parse("the_deep_void:textures/screens/anxiety1.png"), 0, 0, 0, 0, w, h, w, h);
+			event.getGuiGraphics().blit(GuiPipeline.TEXTURED, Identifier.parse("the_deep_void:textures/screens/anxiety1.png"), 0, 0, 0, 0, w, h, w, h);
 		}
 	}
 }

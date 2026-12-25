@@ -1,20 +1,21 @@
 
 package net.sombrius.thedeepvoid.block;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.sombrius.thedeepvoid.procedures.VoidFilledSpongeOnTickUpdateProcedure;
 
 public class VoidFilledSpongeBlock extends Block {
 	public VoidFilledSpongeBlock() {
-		super(net.sombrius.thedeepvoid.port.platform.Registrar.blockProps().sound(SoundType.GRASS).strength(0.6f).speedFactor(0.5f).jumpFactor(0.5f));
+		super(net.sombrius.thedeepvoid.port.platform.Registrar.blockProps().sound(BlockSoundSets.GRASS).strength(0.6f).speedFactor(0.5f).jumpFactor(0.5f));
 	}
 
 	@Override

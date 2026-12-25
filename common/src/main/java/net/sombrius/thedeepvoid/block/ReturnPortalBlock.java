@@ -1,6 +1,8 @@
 
 package net.sombrius.thedeepvoid.block;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+
 import net.minecraft.world.level.LevelReader;
 
 import net.minecraft.core.BlockPos;
@@ -12,7 +14,6 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
@@ -25,7 +26,7 @@ import net.sombrius.thedeepvoid.procedures.ReturnPortalEntityCollidesInTheBlockP
 
 public class ReturnPortalBlock extends Block {
 	public ReturnPortalBlock() {
-		super(net.sombrius.thedeepvoid.port.platform.Registrar.blockProps().instrument(NoteBlockInstrument.BASEDRUM).sound(SoundType.GLASS).strength(-1, 3600000).lightLevel(s -> 5).noCollision().noOcclusion().pushReaction(PushReaction.IMMOVEABLE)
+		super(net.sombrius.thedeepvoid.port.platform.Registrar.blockProps().instrument(NoteBlockInstrument.BASEDRUM).sound(BlockSoundSets.GLASS).strength(-1, 3600000).lightLevel(s -> 5).noCollision().noOcclusion().pushReaction(PushReaction.IMMOVEABLE)
 				.isRedstoneConductor((bs, br, bp) -> false));
 	}
 

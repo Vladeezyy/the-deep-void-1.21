@@ -1,7 +1,13 @@
 package net.sombrius.thedeepvoid.fabric;
 
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Registry;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderingRegistry;
@@ -55,7 +61,6 @@ import net.sombrius.thedeepvoid.port.PortUtil;
 import net.sombrius.thedeepvoid.port.PortClient;
 import net.sombrius.thedeepvoid.port.PortItemProperties;
 import net.sombrius.thedeepvoid.port.PortRecipeSync;
-import net.sombrius.thedeepvoid.fabric.mixin.client.RangeSelectItemModelPropertiesAccessor;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.sombrius.thedeepvoid.port.PortArmPoses;
@@ -85,7 +90,7 @@ public final class TheDeepVoidFabricClient implements ClientModInitializer {
 		ModBus.post(new EntityRenderersEvent.RegisterRenderers(new EntityRenderersEvent.RegisterRenderers.Sink() {
 			@Override
 			public <T extends Entity> void register(EntityType<? extends T> type, EntityRendererProvider<T> provider) {
-				EntityRendererRegistry.register(type, provider);
+				Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, BuiltInRegistries.ENTITY_TYPE.getKey(type), provider);
 			}
 		}));
 		ModBus.post(new EntityRenderersEvent.RegisterLayerDefinitions((location, definition) -> ModelLayerRegistry.registerModelLayer(location, definition::get)));
@@ -95,13 +100,18 @@ public final class TheDeepVoidFabricClient implements ClientModInitializer {
 				ParticleProviderRegistry.getInstance().register(type, registration::create);
 			}
 		}));
-		ModBus.post(new RegisterMenuScreensEvent(MenuScreens::register));
+		ModBus.post(new RegisterMenuScreensEvent(new RegisterMenuScreensEvent.Sink() {
+			@Override
+			public <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void register(MenuType<? extends M> type, MenuScreens.ScreenConstructor<M, U> constructor) {
+				Registry.register(BuiltInClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(type), constructor);
+			}
+		}));
 		ModBus.post(new RegisterKeyMappingsEvent(KeyMappingHelper::registerKeyMapping));
 		itemExtensions();
 		fluids();
 		ModBus.post(new FMLClientSetupEvent());
 		// 1.21.4: MCreator's item properties are one range select property (port.PortItemProperties)
-		RangeSelectItemModelPropertiesAccessor.idMapper().put(PortItemProperties.ID, PortItemProperties.MAP_CODEC);
+		Registry.register(BuiltInClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, PortItemProperties.ID, PortItemProperties.MAP_CODEC);
 		// 1.21.2: the JEI recipe types the server synced (port.PortRecipeSync)
 		net.fabricmc.fabric.api.client.recipe.v1.sync.ClientRecipeSynchronizedEvent.EVENT.register((minecraft, recipes) -> {
 			java.util.List<net.minecraft.world.item.crafting.RecipeHolder<?>> ours = new java.util.ArrayList<>();
@@ -114,7 +124,7 @@ public final class TheDeepVoidFabricClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> ModBus.post(new ClientTickEvent.Post()));
 		ClientTickEvents.END_LEVEL_TICK.register(level -> ModBus.post(new LevelTickEvent.Post(level)));
 		ScreenEvents.AFTER_INIT.register((minecraft, screen, width, height) -> ScreenEvents.afterExtract(screen)
-				.register((s, guiGraphics, mouseX, mouseY, partialTick) -> ModBus.post(new ScreenEvent.Render.Post(s, guiGraphics))));
+				.register((s, guiGraphics) -> ModBus.post(new ScreenEvent.Render.Post(s, guiGraphics))));
 		ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> ModBus.post(new ItemTooltipEvent(stack, Minecraft.getInstance().player, lines, type, context)));
 		ClientEntityEvents.ENTITY_LOAD.register((entity, level) -> ModBus.post(new EntityJoinLevelEvent(entity, level)));
 		ClientEntityEvents.ENTITY_UNLOAD.register((entity, level) -> ModBus.post(new EntityLeaveLevelEvent(entity, level)));
@@ -161,12 +171,12 @@ public final class TheDeepVoidFabricClient implements ClientModInitializer {
 
 	/** NeoForge's fluid type client extensions of the two fluids (still and flowing textures) */
 	private static void fluids() {
-		fluid(TheDeepVoidModFluids.LIQUID_VOID.get(), TheDeepVoidModFluids.FLOWING_LIQUID_VOID.get(), "the_deep_void:block/liquid_void", "the_deep_void:block/liquid_void");
-		fluid(TheDeepVoidModFluids.LIQUID_ICHOR.get(), TheDeepVoidModFluids.FLOWING_LIQUID_ICHOR.get(), "the_deep_void:block/liquid_ichor_still", "the_deep_void:block/liquid_ichor_flow");
+		fluid(TheDeepVoidModFluids.LIQUID_VOID.get(), "the_deep_void:block/liquid_void", "the_deep_void:block/liquid_void");
+		fluid(TheDeepVoidModFluids.LIQUID_ICHOR.get(), "the_deep_void:block/liquid_ichor_still", "the_deep_void:block/liquid_ichor_flow");
 	}
 
-	private static void fluid(Fluid still, Fluid flowing, String stillTexture, String flowingTexture) {
-		FluidRenderingRegistry.register(still, flowing, new net.minecraft.client.renderer.block.FluidModel.Unbaked(new net.minecraft.client.resources.model.sprite.Material(Identifier.parse(stillTexture)),
+	private static void fluid(Fluid fluid, String stillTexture, String flowingTexture) {
+		FluidRenderingRegistry.register(fluid, new net.minecraft.client.renderer.block.FluidModel.Unbaked(new net.minecraft.client.resources.model.sprite.Material(Identifier.parse(stillTexture)),
 				new net.minecraft.client.resources.model.sprite.Material(Identifier.parse(flowingTexture)), null, null));
 	}
 }

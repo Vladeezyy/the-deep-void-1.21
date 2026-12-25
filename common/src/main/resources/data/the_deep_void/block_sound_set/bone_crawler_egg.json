@@ -1,0 +1,7 @@
+{
+  "break_sound": "minecraft:entity.turtle.egg_break",
+  "step_sound": "minecraft:block.stone.step",
+  "place_sound": "minecraft:block.stone.place",
+  "hit_sound": "minecraft:entity.turtle.egg_crack",
+  "fall_sound": "minecraft:block.stone.fall"
+}

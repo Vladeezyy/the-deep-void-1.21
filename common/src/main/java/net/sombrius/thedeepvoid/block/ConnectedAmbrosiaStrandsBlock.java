@@ -1,6 +1,9 @@
 
 package net.sombrius.thedeepvoid.block;
 
+import net.sombrius.thedeepvoid.port.PortBlockSounds;
+
+
 import javax.annotation.Nullable;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.core.BlockPos;
@@ -11,7 +14,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -29,7 +31,7 @@ public class ConnectedAmbrosiaStrandsBlock extends Block implements SimpleWaterl
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
 	public ConnectedAmbrosiaStrandsBlock() {
-		super(net.sombrius.thedeepvoid.port.platform.Registrar.blockProps().sound(SoundType.TWISTING_VINES).strength(0.1f, 0.5f).lightLevel(s -> 1).noCollision().noOcclusion().randomTicks().pushReaction(PushReaction.POPPED).isRedstoneConductor((bs, br, bp) -> false));
+		super(net.sombrius.thedeepvoid.port.platform.Registrar.blockProps().sound(PortBlockSounds.TWISTING_VINES).strength(0.1f, 0.5f).lightLevel(s -> 1).noCollision().noOcclusion().randomTicks().pushReaction(PushReaction.POPPED).isRedstoneConductor((bs, br, bp) -> false));
 		this.registerDefaultState(this.stateDefinition.any().setValue(WATERLOGGED, false));
 	}
 
@@ -61,7 +63,7 @@ public class ConnectedAmbrosiaStrandsBlock extends Block implements SimpleWaterl
 
 	@Override
 	public FluidState getFluidState(BlockState state) {
-		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
 	}
 
 	@Override

@@ -1,6 +1,7 @@
 
 package net.sombrius.thedeepvoid.block;
 
+
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
@@ -8,7 +9,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LiquidBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
@@ -23,7 +23,7 @@ import net.sombrius.thedeepvoid.procedures.LiquidIchorOnTickUpdateProcedure;
 public class LiquidIchorBlock extends LiquidBlock {
 	public LiquidIchorBlock() {
 		super(TheDeepVoidModFluids.LIQUID_ICHOR.get(), net.sombrius.thedeepvoid.port.platform.Registrar.blockProps().mapColor(MapColor.GOLD).strength(100f).emissiveRendering(bs -> true).lightLevel(s -> 5).noCollision().noLootTable()
-				.liquid().pushReaction(PushReaction.POPPED).sound(SoundType.EMPTY).replaceable());
+				.liquid().pushReaction(PushReaction.POPPED).noSound().replaceable());
 	}
 
 	@Override

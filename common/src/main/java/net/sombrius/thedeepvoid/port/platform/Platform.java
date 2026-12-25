@@ -34,6 +34,9 @@ public interface Platform {
 	/** Registers {@code factory}'s value under {@code id} (NeoForge: on its register event, Fabric: in registry order at init) */
 	<R, T extends R> void register(ResourceKey<? extends Registry<R>> registry, Identifier id, Supplier<? extends T> factory);
 
+	/** An id older worlds have for an entry of today */
+	<R> void alias(ResourceKey<? extends Registry<R>> registry, Identifier from, Identifier to);
+
 	Path gameDir();
 
 	Path configDir();
@@ -58,12 +61,8 @@ public interface Platform {
 	 */
 	<T extends CustomPacketPayload> void registerPayload(CustomPacketPayload.Type<T> type, StreamCodec<? super RegistryFriendlyByteBuf, T> codec, IPayloadHandler<T> handler);
 
-	/** NeoForge's FluidType registered for {@code name} (null on Fabric) */
-	@Nullable
-	Object fluidType(String name);
-
-	/** What the fluid type of one of the mod's fluids says about source conversion (only Fabric asks) */
-	boolean fluidConvertsToSource(net.minecraft.world.level.material.Fluid fluid);
+	/** The properties of the fluid {@code name} with what only NeoForge's fluids have (boats, item sounds, light) */
+	net.minecraft.world.level.material.Fluid.Properties fluidProperties(String name, net.minecraft.world.level.material.Fluid.Properties properties);
 
 	/** Client to server (client thread) */
 	void sendToServer(CustomPacketPayload payload);

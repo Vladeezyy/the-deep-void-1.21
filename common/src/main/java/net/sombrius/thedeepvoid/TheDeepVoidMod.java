@@ -65,6 +65,8 @@ public class TheDeepVoidMod {
 		TheDeepVoidModRecipeTypes.SERIALIZERS.getRegistryKey();
 		TheDeepVoidModRecipeTypes.TYPES.getRegistryKey();
 		TheDeepVoidModGameRules.REGISTRY.getRegistryKey();
+		net.sombrius.thedeepvoid.port.PortDispenseBehaviors.REGISTRY.getRegistryKey();
+		net.sombrius.thedeepvoid.port.PortBiomeSource.REGISTRY.getRegistryKey();
 		TheDeepVoidModVariables.registerPackets();
 		// MCreator registered the key and GUI messages on FMLCommonSetupEvent; payloads are registered here, before the
 		// loaders' payload registration (1.99.3.1.1 missed them: every key press and these GUI buttons crashed)

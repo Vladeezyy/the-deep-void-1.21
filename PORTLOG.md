@@ -1,7 +1,7 @@
 # The Deep Void — port log
 
 Port of **The Deep Void v1.99.3.1** (Sombrius / TroupeMaster, MIT, made with MCreator) to NeoForge and Fabric.
-Targets: Minecraft 1.21.1 first, then every 26.x release (26.1.x, 26.2, 26.3).
+Targets: Minecraft 1.21.1 first, then every 26.x release (26.1.x, 26.2, 26.3, 26.4).
 
 ## Sources
 
@@ -290,6 +290,48 @@ shorthands) after the earlier converters.
   the dev client). The bench sets the inactivity frame limit to "minimized": with the default (AFK) the game drops
   to 30 FPS a minute after the last input. Not checked: a world played with several players.
 
+## Minecraft 26.4 (branch mc/26.4, 2026-12-25)
+
+NeoForge 26.4.1.5-beta, Fabric API 0.170.1+26.4.1, GeckoLib 5.6, JEI 32.5; compiled against 26.4.1. Made from mc/26.3:
+`tools/port_26_4.py`, `tools/port_dv_26_4.py` (repeatable), the rest by hand.
+
+- **Biomes.** Vanilla's `multi_noise` refuses climate ranges that overlap ("Entries 0 and 1 overlap in all noise
+  parameters"), and nearly all 16 biomes of the Deep Void do. `port/PortBiomeSource` (`the_deep_void:overlapping_multi_noise`)
+  reads the same list without the check and leaves the lookup to vanilla's source. Different offsets would have been
+  data only, but they put the biomes in an order: the grim canopy and the watching undergrowth differ in one bound.
+- **Rock.** The noise settings have no `default_block`: deepslate is the last rule of the material rule of both dimensions.
+- Same seed (264), 26.3 against 26.4, server self-test: 232654 blocks and 62258 air in 3 x 3 chunks of the Deep Void,
+  231526 and 56517 in the Pit on both versions; 15 of 16 biomes in 6 x 6 km with the same shares (the ties between
+  overlapping biomes depend on the sampling order, now as before: up to 10 of 147456 samples differ).
+- `minecraft:intentionally_empty` is gone from the sound registry (a lookup by name gives null, a biome with it does not
+  load): the silent mobs return no sound, the three silent biomes have an empty `background_music` and `music_volume` 0
+  as vanilla's pale garden. Every other vanilla sound id in the code (284) is still there.
+- Fluids: one fluid for the source and the flowing states, no fluid types; `flowing_liquid_void` and
+  `flowing_liquid_ichor` are aliases for older worlds. On Fabric items float in them through `ItemEntityMixin`
+  (`isInWater()` is only minecraft:water now).
+- Block sounds are data (`block_sound_set`), so are the dispensers (`dispense_behavior`, a component of the item).
+- `LivingEntity.applyItemBlocking` returns an `Optional`: the shield event mixin on Fabric.
+- The scenes: `tools/scenetest.sh` fails now if a check of the scene failed.
+- Checked on 26.4.1, both loaders: the server self-test on a new world and after a restart, the scenes `world`, `regress`
+  (with new checks: dispensers, items and fog in the fluids), `items`, `brewing` (50 of 50), `keys` (12), `orb`. The
+  world screenshots match 26.3's on the same seed, except the disc below the horizon: vanilla draws it in the fog color now.
+  On 26.4 (NeoForge 26.4.0.34-beta; Fabric API 0.169.4+26.4): the server self-test. Not checked: production servers, several players.
+- Tick cost, 26.3 and 26.4 measured on the same day (`tools/bench.sh`, mod's handlers off / on, mean of 2 windows; Apple M4, dev
+  client, other builds running on the machine):
+
+| Loader, place | MSPT 26.3 | MSPT 26.4 | player tick server, µs 26.3 → 26.4 | client, µs 26.3 → 26.4 |
+| --- | ---: | ---: | ---: | ---: |
+| NeoForge, overworld | 2.19 / 2.25 | 2.31 / 2.57 | 115 → 88 | 93 → 128 |
+| NeoForge, Deep Void | 1.90 / 2.06 | 1.91 / 1.97 | 119 → 79 | 76 → 147 |
+| NeoForge, Deep Void + mobs | 2.00 / 2.08 | 1.92 / 1.91 | 111 → 57 | 73 → 87 |
+| Fabric, overworld | 2.28 / 2.42 | 2.52 / 2.58 | 112 → 100 | 68 → 81 |
+| Fabric, Deep Void | 1.78 / 2.05 | 2.01 / 2.22 | 129 → 113 | 79 → 161 |
+| Fabric, Deep Void + mobs | 1.92 / 2.23 | 2.66 / 2.70 | 136 → 106 | 73 → 130 |
+
+  The server side did not get slower. On the client every handler costs more by about the same factor, the same code on the
+  server thread does not; probably the render thread, which 26.4 holds at 120 FPS (26.3 ran at 85–155), not proven.
+  FPS: 120 with and without the mod on 26.4.
+
 ## Player reports
 
 - **2026-11-13, CurseForge: no cult temple at 0 -64 0, no Weaver of Souls sepulcher** (1.99.3.1.1–1.99.3.1.3, every
@@ -403,3 +445,7 @@ shorthands) after the earlier converters.
 
 - Rotten bone pile deltas (vanilla `delta_feature`, size up to 16 + rim up to 8) can reach past the chunks a feature may
   write to; the game drops those few blocks and logs "Detected setBlock in a far chunk". 1.20.1 did exactly the same.
+  26.3 and 26.4 also log `Detected unsafe terrain read during worldgen` (ERROR) when the same deltas read a block there: six
+  features of the mod (rotten and mossy bone piles, bone floor, pustulent flesh, befouled marsh liquid void, ash pillars),
+  the same parameters as the original, the same data on both versions; no vanilla feature in these logs. In the world
+  scene 1120 lines on 26.3 (NeoForge), 1155 on 26.4 NeoForge, 1158 on 26.4 Fabric. A read changes nothing: the delta may only be cut at the edge.

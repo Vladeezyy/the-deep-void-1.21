@@ -1,0 +1,8 @@
+{
+  "break_sound": "minecraft:block.weeping_vines.break",
+  "step_sound": "minecraft:block.weeping_vines.step",
+  "place_sound": "minecraft:block.weeping_vines.place",
+  "hit_sound": "minecraft:block.weeping_vines.hit",
+  "fall_sound": "minecraft:block.weeping_vines.fall",
+  "pitch": 0.5
+}

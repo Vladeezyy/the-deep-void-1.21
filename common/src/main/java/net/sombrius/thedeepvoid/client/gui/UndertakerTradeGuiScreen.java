@@ -1,6 +1,7 @@
 package net.sombrius.thedeepvoid.client.gui;
 
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
+
 import net.sombrius.thedeepvoid.port.PortImageButton;
 
 import net.sombrius.thedeepvoid.port.neo.PacketDistributor;
@@ -56,37 +57,37 @@ public class UndertakerTradeGuiScreen extends AbstractContainerScreen<Undertaker
 	private static final Identifier texture = Identifier.parse("the_deep_void:textures/screens/undertaker_trade_gui.png");
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor guiGraphics, int gx, int gy, float partialTicks) {
-		super.extractBackground(guiGraphics, gx, gy, partialTicks);
-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, this.imageWidth, this.imageHeight);
+	public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+		super.extractBackground(guiGraphics);
+		guiGraphics.blit(GuiPipeline.TEXTURED, texture, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, this.imageWidth, this.imageHeight);
 		if (UndertakerShowNormalScaleProcedure.execute(entity)) {
-			guiGraphics.blit(RenderPipelines.GUI_TEXTURED, Identifier.parse("the_deep_void:textures/screens/scale.png"), this.leftPos + 144, this.topPos + 31, 0, 0, 28, 21, 28, 21);
+			guiGraphics.blit(GuiPipeline.TEXTURED, Identifier.parse("the_deep_void:textures/screens/scale.png"), this.leftPos + 144, this.topPos + 31, 0, 0, 28, 21, 28, 21);
 		}
 
-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, Identifier.parse("the_deep_void:textures/screens/bundle_of_coins.png"), this.leftPos + 74, this.topPos + 21, 0, 0, 34, 34, 34, 34);
+		guiGraphics.blit(GuiPipeline.TEXTURED, Identifier.parse("the_deep_void:textures/screens/bundle_of_coins.png"), this.leftPos + 74, this.topPos + 21, 0, 0, 34, 34, 34, 34);
 
-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, Identifier.parse("the_deep_void:textures/screens/onyx.png"), this.leftPos + 114, this.topPos + 35, 0, 0, 16, 16, 16, 16);
+		guiGraphics.blit(GuiPipeline.TEXTURED, Identifier.parse("the_deep_void:textures/screens/onyx.png"), this.leftPos + 114, this.topPos + 35, 0, 0, 16, 16, 16, 16);
 
 		if (UndertakerShowScaleProcedure.execute(entity)) {
-			guiGraphics.blit(RenderPipelines.GUI_TEXTURED, Identifier.parse("the_deep_void:textures/screens/scale_deny.png"), this.leftPos + 144, this.topPos + 31, 0, 0, 28, 21, 28, 21);
+			guiGraphics.blit(GuiPipeline.TEXTURED, Identifier.parse("the_deep_void:textures/screens/scale_deny.png"), this.leftPos + 144, this.topPos + 31, 0, 0, 28, 21, 28, 21);
 		}
 		if (UndertakerButton1StockProcedure.execute(entity)) {
-			guiGraphics.blit(RenderPipelines.GUI_TEXTURED, Identifier.parse("the_deep_void:textures/screens/button_out_of_stock.png"), this.leftPos + 4, this.topPos + 18, 0, 0, 68, 20, 68, 20);
+			guiGraphics.blit(GuiPipeline.TEXTURED, Identifier.parse("the_deep_void:textures/screens/button_out_of_stock.png"), this.leftPos + 4, this.topPos + 18, 0, 0, 68, 20, 68, 20);
 		}
 		if (UndertakerButton2StockProcedure.execute(entity)) {
-			guiGraphics.blit(RenderPipelines.GUI_TEXTURED, Identifier.parse("the_deep_void:textures/screens/button_out_of_stock.png"), this.leftPos + 4, this.topPos + 38, 0, 0, 68, 20, 68, 20);
+			guiGraphics.blit(GuiPipeline.TEXTURED, Identifier.parse("the_deep_void:textures/screens/button_out_of_stock.png"), this.leftPos + 4, this.topPos + 38, 0, 0, 68, 20, 68, 20);
 		}
 		if (UndertakerButton3StockProcedure.execute(entity)) {
-			guiGraphics.blit(RenderPipelines.GUI_TEXTURED, Identifier.parse("the_deep_void:textures/screens/button_out_of_stock.png"), this.leftPos + 4, this.topPos + 58, 0, 0, 68, 20, 68, 20);
+			guiGraphics.blit(GuiPipeline.TEXTURED, Identifier.parse("the_deep_void:textures/screens/button_out_of_stock.png"), this.leftPos + 4, this.topPos + 58, 0, 0, 68, 20, 68, 20);
 		}
 		if (UndertakerButton4StockProcedure.execute(entity)) {
-			guiGraphics.blit(RenderPipelines.GUI_TEXTURED, Identifier.parse("the_deep_void:textures/screens/button_out_of_stock.png"), this.leftPos + 4, this.topPos + 78, 0, 0, 68, 20, 68, 20);
+			guiGraphics.blit(GuiPipeline.TEXTURED, Identifier.parse("the_deep_void:textures/screens/button_out_of_stock.png"), this.leftPos + 4, this.topPos + 78, 0, 0, 68, 20, 68, 20);
 		}
 		if (UndertakerButton5StockProcedure.execute(entity)) {
-			guiGraphics.blit(RenderPipelines.GUI_TEXTURED, Identifier.parse("the_deep_void:textures/screens/button_out_of_stock.png"), this.leftPos + 4, this.topPos + 98, 0, 0, 68, 20, 68, 20);
+			guiGraphics.blit(GuiPipeline.TEXTURED, Identifier.parse("the_deep_void:textures/screens/button_out_of_stock.png"), this.leftPos + 4, this.topPos + 98, 0, 0, 68, 20, 68, 20);
 		}
 		if (UndertakerButton6StockProcedure.execute(entity)) {
-			guiGraphics.blit(RenderPipelines.GUI_TEXTURED, Identifier.parse("the_deep_void:textures/screens/button_out_of_stock.png"), this.leftPos + 4, this.topPos + 118, 0, 0, 68, 20, 68, 20);
+			guiGraphics.blit(GuiPipeline.TEXTURED, Identifier.parse("the_deep_void:textures/screens/button_out_of_stock.png"), this.leftPos + 4, this.topPos + 118, 0, 0, 68, 20, 68, 20);
 		}
 	}
 
@@ -101,7 +102,7 @@ public class UndertakerTradeGuiScreen extends AbstractContainerScreen<Undertaker
 	}
 
 	@Override
-	protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+	protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
 		guiGraphics.text(this.font, Component.translatable("gui.the_deep_void.undertaker_trade_gui.label_trades"), 22, 5, -12829636, false);
 		guiGraphics.text(this.font, Component.translatable("gui.the_deep_void.undertaker_trade_gui.label_undertaker"), 132, 5, -12829636, false);
 	}
@@ -116,9 +117,9 @@ public class UndertakerTradeGuiScreen extends AbstractContainerScreen<Undertaker
 			}
 		}) {
 			@Override
-			public void extractContents(GuiGraphicsExtractor guiGraphics, int gx, int gy, float ticks) {
+			public void extractContents(GuiGraphicsExtractor guiGraphics) {
 				if (UndertakerButton1DisplayProcedure.execute(entity))
-					super.extractContents(guiGraphics, gx, gy, ticks);
+					super.extractContents(guiGraphics);
 			}
 		};
 		guistate.put("button:imagebutton_button", imagebutton_button);
@@ -130,9 +131,9 @@ public class UndertakerTradeGuiScreen extends AbstractContainerScreen<Undertaker
 			}
 		}) {
 			@Override
-			public void extractContents(GuiGraphicsExtractor guiGraphics, int gx, int gy, float ticks) {
+			public void extractContents(GuiGraphicsExtractor guiGraphics) {
 				if (UndertakerButton2DisplayProcedure.execute(entity))
-					super.extractContents(guiGraphics, gx, gy, ticks);
+					super.extractContents(guiGraphics);
 			}
 		};
 		guistate.put("button:imagebutton_button1", imagebutton_button1);
@@ -144,9 +145,9 @@ public class UndertakerTradeGuiScreen extends AbstractContainerScreen<Undertaker
 			}
 		}) {
 			@Override
-			public void extractContents(GuiGraphicsExtractor guiGraphics, int gx, int gy, float ticks) {
+			public void extractContents(GuiGraphicsExtractor guiGraphics) {
 				if (UndertakerButton3DisplayProcedure.execute(entity))
-					super.extractContents(guiGraphics, gx, gy, ticks);
+					super.extractContents(guiGraphics);
 			}
 		};
 		guistate.put("button:imagebutton_button2", imagebutton_button2);
@@ -158,9 +159,9 @@ public class UndertakerTradeGuiScreen extends AbstractContainerScreen<Undertaker
 			}
 		}) {
 			@Override
-			public void extractContents(GuiGraphicsExtractor guiGraphics, int gx, int gy, float ticks) {
+			public void extractContents(GuiGraphicsExtractor guiGraphics) {
 				if (UndertakerButton4DisplayProcedure.execute(entity))
-					super.extractContents(guiGraphics, gx, gy, ticks);
+					super.extractContents(guiGraphics);
 			}
 		};
 		guistate.put("button:imagebutton_button3", imagebutton_button3);
@@ -172,9 +173,9 @@ public class UndertakerTradeGuiScreen extends AbstractContainerScreen<Undertaker
 			}
 		}) {
 			@Override
-			public void extractContents(GuiGraphicsExtractor guiGraphics, int gx, int gy, float ticks) {
+			public void extractContents(GuiGraphicsExtractor guiGraphics) {
 				if (UndertakerButton5DisplayProcedure.execute(entity))
-					super.extractContents(guiGraphics, gx, gy, ticks);
+					super.extractContents(guiGraphics);
 			}
 		};
 		guistate.put("button:imagebutton_button4", imagebutton_button4);
@@ -186,9 +187,9 @@ public class UndertakerTradeGuiScreen extends AbstractContainerScreen<Undertaker
 			}
 		}) {
 			@Override
-			public void extractContents(GuiGraphicsExtractor guiGraphics, int gx, int gy, float ticks) {
+			public void extractContents(GuiGraphicsExtractor guiGraphics) {
 				if (UndertakerButton6DisplayProcedure.execute(entity))
-					super.extractContents(guiGraphics, gx, gy, ticks);
+					super.extractContents(guiGraphics);
 			}
 		};
 		guistate.put("button:imagebutton_button5", imagebutton_button5);

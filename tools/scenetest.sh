@@ -22,5 +22,6 @@ kill_dev
 grep -E '\[scene\] ' $LOG | sed -E 's/^.*\[scene\] //' | grep -v '^tick' | head -40
 echo "--- errors"
 grep -E '/(ERROR|FATAL)\]|\[.*(ERROR|FATAL).*\]|Caused by|Exception' $LOG | sed -E 's/^\[[^]]*\] //' | cut -c1-250 | sort | uniq -c | sort -rn | head -25
+[ $code -eq 0 ] && grep -q '\[scene\] CHECK FAIL' $LOG && code=1
 exit $code
 }

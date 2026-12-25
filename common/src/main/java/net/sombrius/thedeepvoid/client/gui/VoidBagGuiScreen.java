@@ -1,6 +1,7 @@
 package net.sombrius.thedeepvoid.client.gui;
 
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
+
 import java.util.HashMap;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -29,9 +30,9 @@ public class VoidBagGuiScreen extends AbstractContainerScreen<VoidBagGuiMenu> {
 	private static final Identifier texture = Identifier.parse("the_deep_void:textures/screens/void_bag_gui.png");
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor guiGraphics, int gx, int gy, float partialTicks) {
-		super.extractBackground(guiGraphics, gx, gy, partialTicks);
-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, this.imageWidth, this.imageHeight);
+	public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+		super.extractBackground(guiGraphics);
+		guiGraphics.blit(GuiPipeline.TEXTURED, texture, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, this.imageWidth, this.imageHeight);
 	}
 
 	@Override
@@ -45,7 +46,7 @@ public class VoidBagGuiScreen extends AbstractContainerScreen<VoidBagGuiMenu> {
 	}
 
 	@Override
-	protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+	protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
 		guiGraphics.text(this.font, Component.translatable("gui.the_deep_void.void_bag_gui.label_void_bag"), 6, 4, -12829636, false);
 	}
 

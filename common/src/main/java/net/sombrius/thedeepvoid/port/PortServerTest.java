@@ -78,6 +78,12 @@ public final class PortServerTest {
 		if (!vars.WeaverTemplePlaced || !vars.pitPlaced || !vars.CultTemplePlaced && DeepVoidConfigConfiguration.PLACECULTTEMPLE.get())
 			failures.add("map variables");
 		durability(failures);
+		blockSounds(server, failures);
+		terrain(server, "deep_void", failures);
+		terrain(server, "the_pit", failures);
+		biomes(server, failures);
+		fluid(server, "liquid_void", 7, failures);
+		fluid(server, "liquid_ichor", 6, failures);
 		if (failures.isEmpty())
 			TheDeepVoidMod.LOGGER.info("[servertest] PASS ({})", MODE);
 		else
@@ -111,6 +117,88 @@ public final class PortServerTest {
 		TheDeepVoidMod.LOGGER.info("[servertest] durability of {} items in durability.txt", lines.size());
 	}
 
+	/** 26.4: every block names its sound set by key; a key without data is silent and logs nothing */
+	private static void blockSounds(MinecraftServer server, List<String> failures) {
+		var sets = server.registryAccess().lookupOrThrow(Registries.BLOCK_SOUND_SET);
+		int blocks = 0;
+		for (var block : BuiltInRegistries.BLOCK) {
+			if (!BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(TheDeepVoidMod.MODID))
+				continue;
+			blocks++;
+			var key = block.defaultBlockState().getSounds();
+			if (key.isPresent() && sets.get(key.get()).isEmpty())
+				failures.add(BuiltInRegistries.BLOCK.getKey(block) + ": no sound set " + key.get().identifier());
+		}
+		TheDeepVoidMod.LOGGER.info("[servertest] the sound sets of {} blocks", blocks);
+	}
+
+	/** 26.4: the dimension's rock comes from the last rule of its material rule; without it the terrain is air */
+	private static void terrain(MinecraftServer server, String dimension, List<String> failures) {
+		ServerLevel level = server.getLevel(dimension(dimension));
+		if (level == null)
+			return;
+		int rock = 0, solid = 0, air = 0, bedrock = 0;
+		for (int cx = 40; cx < 43; cx++) {
+			for (int cz = 40; cz < 43; cz++) {
+				var chunk = level.getChunk(cx, cz);
+				for (BlockPos pos : BlockPos.betweenClosed(cx * 16, -64, cz * 16, cx * 16 + 15, 63, cz * 16 + 15)) {
+					BlockState state = chunk.getBlockState(pos);
+					if (state.isAir())
+						air++;
+					else if (state.is(Blocks.BEDROCK))
+						bedrock++;
+					else {
+						solid++;
+						if (state.is(Blocks.DEEPSLATE))
+							rock++;
+					}
+				}
+			}
+		}
+		TheDeepVoidMod.LOGGER.info("[servertest] terrain of {}, y -64..63: {} blocks, {} of them deepslate, {} bedrock, {} air", dimension, solid, rock, bedrock, air);
+		if (rock < 9 * 256 * 20)
+			failures.add(dimension + ": hollow terrain");
+	}
+
+	/** How the Deep Void's biomes share 6 x 6 km: with the overlapping climate ranges of the original (PortBiomeSource) */
+	private static void biomes(MinecraftServer server, List<String> failures) {
+		ServerLevel level = server.getLevel(dimension("deep_void"));
+		if (level == null)
+			return;
+		var source = level.getChunkSource().getGenerator().getBiomeSource();
+		var resolver = source.createUncachedResolver(level.getChunkSource().randomState());
+		java.util.Map<String, Integer> shares = new java.util.TreeMap<>();
+		for (int x = -768; x < 768; x += 4)
+			for (int z = -768; z < 768; z += 4)
+				shares.merge(resolver.getNoiseBiome(x, 0, z).unwrapKey().orElseThrow().identifier().getPath(), 1, Integer::sum);
+		TheDeepVoidMod.LOGGER.info("[servertest] {} of {} biomes: {}", shares.size(), source.possibleBiomes().size(), shares);
+		if (source.possibleBiomes().size() != 16 || shares.size() < 8)
+			failures.add("biomes of the Deep Void");
+	}
+
+	/** A source of the fluid on a floor: its block state, the flow to its side, the id of its flowing form in older worlds */
+	private static void fluid(MinecraftServer server, String name, int beside, List<String> failures) {
+		ServerLevel level = server.overworld();
+		Identifier id = Identifier.fromNamespaceAndPath(TheDeepVoidMod.MODID, name);
+		BlockPos pos = new BlockPos(3, 200, 3);
+		level.getChunk(pos);
+		for (BlockPos floor : BlockPos.betweenClosed(pos.offset(-2, -1, -2), pos.offset(2, -1, 2)))
+			level.setBlock(floor, Blocks.STONE.defaultBlockState(), 2);
+		level.setBlock(pos, BuiltInRegistries.BLOCK.getValue(id).defaultBlockState(), 2);
+		var source = level.getFluidState(pos);
+		boolean isSource = source.isSource() && source.getAmount() == 8 && source.is(BuiltInRegistries.FLUID.getValue(id));
+		source.tick(level, pos, level.getBlockState(pos));
+		var side = level.getFluidState(pos.east());
+		boolean flows = side.is(source.getType()) && !side.isSource() && side.getAmount() == beside;
+		boolean alias = BuiltInRegistries.FLUID.getValue(Identifier.fromNamespaceAndPath(TheDeepVoidMod.MODID, "flowing_" + name)) == source.getType();
+		boolean tags = source.is(net.minecraft.tags.FluidTags.WATER) && source.is(net.minecraft.tags.FluidTags.SWIMMABLE);
+		TheDeepVoidMod.LOGGER.info("[servertest] fluid {}: source {}, beside it {} of 8 (expected {}), old flowing id {}, tags {}", name, isSource, side.getAmount(), beside, alias, tags);
+		if (!isSource || !flows || !alias || !tags)
+			failures.add("fluid " + name);
+		for (BlockPos each : BlockPos.betweenClosed(pos.offset(-2, -1, -2), pos.offset(2, 0, 2)))
+			level.setBlock(each, Blocks.AIR.defaultBlockState(), 2);
+	}
+
 	private static ResourceKey<Level> dimension(String name) {
 		return ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(TheDeepVoidMod.MODID, name));
 	}
@@ -122,7 +210,7 @@ public final class PortServerTest {
 			failures.add(name + ": no level " + dimension.identifier());
 			return;
 		}
-		StructureTemplate template = level.getStructureTemplateManager().getOrCreate(Identifier.fromNamespaceAndPath(TheDeepVoidMod.MODID, name));
+		StructureTemplate template = level.getStructureTemplateManager().getOrEmpty(Identifier.fromNamespaceAndPath(TheDeepVoidMod.MODID, name));
 		List<StructureTemplate.StructureBlockInfo> blocks = blocks(template);
 		int total = 0, found = 0;
 		BlockPos mark = null;

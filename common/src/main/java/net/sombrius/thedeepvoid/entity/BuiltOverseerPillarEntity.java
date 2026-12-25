@@ -28,7 +28,6 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.sombrius.thedeepvoid.port.bus.RegisterSpawnPlacementsEvent;
@@ -59,7 +58,7 @@ public class BuiltOverseerPillarEntity extends TamableAnimal {
 
 	@Override
 	public void playStepSound(BlockPos pos, BlockState blockIn) {
-		this.playSound(BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("intentionally_empty")), 0.15f, 1);
+		// silent
 	}
 
 	@Override
@@ -171,7 +170,7 @@ public class BuiltOverseerPillarEntity extends TamableAnimal {
 
 	@Override
 	public boolean isFood(ItemStack stack) {
-		return Ingredient.of().test(stack);
+		return false;
 	}
 
 	@Override

@@ -1,6 +1,7 @@
 package net.sombrius.thedeepvoid.port.neo;
 
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
+
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -106,7 +107,7 @@ public class ItemStackHandler implements IItemHandlerModifiable {
 		return true;
 	}
 
-	public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+	public CompoundTag serializeNBT(HolderGetter.Provider provider) {
 		ListTag items = new ListTag();
 		for (int i = 0; i < this.stacks.size(); i++) {
 			if (!this.stacks.get(i).isEmpty()) {
@@ -121,7 +122,7 @@ public class ItemStackHandler implements IItemHandlerModifiable {
 		return nbt;
 	}
 
-	public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+	public void deserializeNBT(HolderGetter.Provider provider, CompoundTag nbt) {
 		setSize(nbt.getIntOr("Size", this.stacks.size()));
 		ListTag items = nbt.getListOrEmpty("Items");
 		for (int i = 0; i < items.size(); i++) {

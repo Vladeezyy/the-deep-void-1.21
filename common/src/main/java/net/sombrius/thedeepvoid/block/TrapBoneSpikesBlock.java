@@ -1,10 +1,10 @@
 
 package net.sombrius.thedeepvoid.block;
 
+import net.sombrius.thedeepvoid.port.PortBlockSounds;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -27,7 +27,6 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.sombrius.thedeepvoid.port.neo.DeferredSoundType;
 import net.sombrius.thedeepvoid.init.TheDeepVoidModBlocks;
 import net.sombrius.thedeepvoid.procedures.BoneSpikesEntityCollidesInTheBlockProcedure;
 import net.sombrius.thedeepvoid.procedures.TrapBoneSpikesOnTickUpdateProcedure;
@@ -37,9 +36,7 @@ public class TrapBoneSpikesBlock extends Block implements SimpleWaterloggedBlock
 
 	public TrapBoneSpikesBlock() {
 		super(net.sombrius.thedeepvoid.port.platform.Registrar.blockProps().instrument(NoteBlockInstrument.BASEDRUM)
-				.sound(new DeferredSoundType(1.0f, 1.0f, () -> BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("block.bone_block.break")), () -> BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("intentionally_empty")),
-						() -> BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("block.bone_block.place")), () -> BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("block.nether_wood.hit")),
-						() -> BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("intentionally_empty"))))
+				.sound(PortBlockSounds.BONE_SPIKES)
 				.strength(1f).noCollision().noOcclusion().isRedstoneConductor((bs, br, bp) -> false));
 		this.registerDefaultState(this.stateDefinition.any().setValue(WATERLOGGED, false));
 	}
@@ -77,7 +74,7 @@ public class TrapBoneSpikesBlock extends Block implements SimpleWaterloggedBlock
 
 	@Override
 	public FluidState getFluidState(BlockState state) {
-		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
 	}
 
 	@Override

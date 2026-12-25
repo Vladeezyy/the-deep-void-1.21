@@ -28,8 +28,7 @@
     "client.ItemInHandRendererMixin",
     "client.MultiPlayerGameModeMixin",
     "client.AvatarRendererMixin",
-    "client.HumanoidRenderStateMixin",
-    "client.RangeSelectItemModelPropertiesAccessor"
+    "client.HumanoidRenderStateMixin"
   ],
   "injectors": {
     "defaultRequire": 1

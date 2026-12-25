@@ -1,6 +1,8 @@
 
 package net.sombrius.thedeepvoid.block;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -10,7 +12,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BonemealableBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
@@ -20,7 +21,7 @@ import net.sombrius.thedeepvoid.procedures.BlockOfBonePileOnBoneMealSuccessProce
 
 public class BlockOfRottenSkullPileBlock extends Block implements BonemealableBlock {
 	public BlockOfRottenSkullPileBlock() {
-		super(net.sombrius.thedeepvoid.port.platform.Registrar.blockProps().instrument(NoteBlockInstrument.BASEDRUM).mapColor(MapColor.COLOR_GRAY).sound(SoundType.BONE_BLOCK).strength(0.8f, 8f).speedFactor(0.7f).jumpFactor(0.9f));
+		super(net.sombrius.thedeepvoid.port.platform.Registrar.blockProps().instrument(NoteBlockInstrument.BASEDRUM).mapColor(MapColor.COLOR_GRAY).sound(BlockSoundSets.BONE_BLOCK).strength(0.8f, 8f).speedFactor(0.7f).jumpFactor(0.9f));
 	}
 
 	@Override

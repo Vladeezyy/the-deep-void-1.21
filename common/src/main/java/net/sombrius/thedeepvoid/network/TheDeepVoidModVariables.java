@@ -1,5 +1,7 @@
 package net.sombrius.thedeepvoid.network;
 
+import net.minecraft.core.HolderGetter;
+
 import javax.annotation.Nullable;
 
 
@@ -25,7 +27,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.core.HolderLookup;
 
 import net.sombrius.thedeepvoid.port.PortSync;
 import net.sombrius.thedeepvoid.port.PortBench;
@@ -201,16 +202,16 @@ public class TheDeepVoidModVariables {
 			return legacy != null ? load(legacy, null) : new WorldVariables();
 		}, CompoundTag.CODEC.xmap(tag -> load(tag, null), data -> data.save(new CompoundTag(), null)), DataFixTypes.SAVED_DATA_WANDERING_TRADER);
 
-		public static WorldVariables load(CompoundTag tag, HolderLookup.Provider lookupProvider) {
+		public static WorldVariables load(CompoundTag tag, HolderGetter.Provider lookupProvider) {
 			WorldVariables data = new WorldVariables();
 			data.read(tag, lookupProvider);
 			return data;
 		}
 
-		public void read(CompoundTag nbt, HolderLookup.Provider lookupProvider) {
+		public void read(CompoundTag nbt, HolderGetter.Provider lookupProvider) {
 		}
 
-		public CompoundTag save(CompoundTag nbt, HolderLookup.Provider lookupProvider) {
+		public CompoundTag save(CompoundTag nbt, HolderGetter.Provider lookupProvider) {
 			return nbt;
 		}
 
@@ -256,13 +257,13 @@ public class TheDeepVoidModVariables {
 		public double spawnHydra = 0;
 		public boolean hydraKilled = false;
 
-		public static MapVariables load(CompoundTag tag, HolderLookup.Provider lookupProvider) {
+		public static MapVariables load(CompoundTag tag, HolderGetter.Provider lookupProvider) {
 			MapVariables data = new MapVariables();
 			data.read(tag, lookupProvider);
 			return data;
 		}
 
-		public void read(CompoundTag nbt, HolderLookup.Provider lookupProvider) {
+		public void read(CompoundTag nbt, HolderGetter.Provider lookupProvider) {
 			CultTemplePlaced = nbt.getBooleanOr("CultTemplePlaced", false);
 			pitPlaced = nbt.getBooleanOr("pitPlaced", false);
 			undertakerSpawn = nbt.getDoubleOr("undertakerSpawn", 0);
@@ -280,7 +281,7 @@ public class TheDeepVoidModVariables {
 			hydraKilled = nbt.getBooleanOr("hydraKilled", false);
 		}
 
-		public CompoundTag save(CompoundTag nbt, HolderLookup.Provider lookupProvider) {
+		public CompoundTag save(CompoundTag nbt, HolderGetter.Provider lookupProvider) {
 			nbt.putBoolean("CultTemplePlaced", CultTemplePlaced);
 			nbt.putBoolean("pitPlaced", pitPlaced);
 			nbt.putDouble("undertakerSpawn", undertakerSpawn);
@@ -341,7 +342,7 @@ public class TheDeepVoidModVariables {
 		public static final StreamCodec<RegistryFriendlyByteBuf, SavedDataSyncMessage> STREAM_CODEC = StreamCodec.of((RegistryFriendlyByteBuf buffer, SavedDataSyncMessage message) -> {
 			buffer.writeInt(message.dataType);
 			if (message.data != null)
-				buffer.writeNbt(write(message.data, buffer.registryAccess()));
+				buffer.writeNbt(write(message.data, buffer.registries()));
 		}, (RegistryFriendlyByteBuf buffer) -> {
 			int dataType = buffer.readInt();
 			CompoundTag nbt = buffer.readNbt();
@@ -349,15 +350,15 @@ public class TheDeepVoidModVariables {
 			if (nbt != null) {
 				data = dataType == 0 ? new MapVariables() : new WorldVariables();
 				if (data instanceof MapVariables mapVariables)
-					mapVariables.read(nbt, buffer.registryAccess());
+					mapVariables.read(nbt, buffer.registries());
 				else if (data instanceof WorldVariables worldVariables)
-					worldVariables.read(nbt, buffer.registryAccess());
+					worldVariables.read(nbt, buffer.registries());
 			}
 			return new SavedDataSyncMessage(dataType, data);
 		});
 
 		/** 1.21.5: SavedData has no save(CompoundTag, Provider) any more (codecs); the mod's two kinds keep theirs */
-		private static CompoundTag write(SavedData data, HolderLookup.Provider provider) {
+		private static CompoundTag write(SavedData data, HolderGetter.Provider provider) {
 			if (data instanceof MapVariables mapVariables)
 				return mapVariables.save(new CompoundTag(), provider);
 			return ((WorldVariables) data).save(new CompoundTag(), provider);
@@ -478,7 +479,7 @@ public class TheDeepVoidModVariables {
 		public double gunslingerArmorAbility = 0;
 		public double sentientArmorAbility = 0;
 
-		public CompoundTag serializeNBT(HolderLookup.Provider lookupProvider) {
+		public CompoundTag serializeNBT(HolderGetter.Provider lookupProvider) {
 			CompoundTag nbt = new CompoundTag();
 			nbt.putDouble("StalkerCount", StalkerCount);
 			nbt.putDouble("ForgottenValleyAmbientSound", ForgottenValleyAmbientSound);
@@ -576,7 +577,7 @@ public class TheDeepVoidModVariables {
 			return nbt;
 		}
 
-		public void deserializeNBT(HolderLookup.Provider lookupProvider, CompoundTag nbt) {
+		public void deserializeNBT(HolderGetter.Provider lookupProvider, CompoundTag nbt) {
 			StalkerCount = nbt.getDoubleOr("StalkerCount", 0);
 			ForgottenValleyAmbientSound = nbt.getDoubleOr("ForgottenValleyAmbientSound", 0);
 			StalkerSpawn = nbt.getBooleanOr("StalkerSpawn", false);
@@ -683,9 +684,9 @@ public class TheDeepVoidModVariables {
 	public record PlayerVariablesSyncMessage(PlayerVariables data) implements CustomPacketPayload {
 		public static final Type<PlayerVariablesSyncMessage> TYPE = new Type<>(Identifier.fromNamespaceAndPath(TheDeepVoidMod.MODID, "player_variables_sync"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, PlayerVariablesSyncMessage> STREAM_CODEC = StreamCodec
-				.of((RegistryFriendlyByteBuf buffer, PlayerVariablesSyncMessage message) -> buffer.writeNbt(message.data().serializeNBT(buffer.registryAccess())), (RegistryFriendlyByteBuf buffer) -> {
+				.of((RegistryFriendlyByteBuf buffer, PlayerVariablesSyncMessage message) -> buffer.writeNbt(message.data().serializeNBT(buffer.registries())), (RegistryFriendlyByteBuf buffer) -> {
 					PlayerVariablesSyncMessage message = new PlayerVariablesSyncMessage(new PlayerVariables());
-					message.data.deserializeNBT(buffer.registryAccess(), buffer.readNbt());
+					message.data.deserializeNBT(buffer.registries(), buffer.readNbt());
 					return message;
 				});
 

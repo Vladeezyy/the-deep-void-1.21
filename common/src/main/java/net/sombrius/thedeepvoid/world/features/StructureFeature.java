@@ -48,7 +48,7 @@ public record StructureFeature(Identifier structure, boolean randomRotation, boo
 		Mirror mirror = this.randomMirror ? Mirror.values()[random.nextInt(2)] : Mirror.NONE;
 		BlockPos placePos = origin.offset(this.offset);
 		StructureTemplateManager structureManager = worldGenLevel.getLevel().getServer().getStructureTemplateManager();
-		StructureTemplate template = structureManager.getOrCreate(this.structure);
+		StructureTemplate template = structureManager.getOrEmpty(this.structure);
 		StructurePlaceSettings placeSettings = (new StructurePlaceSettings()).setRotation(rotation).setMirror(mirror).setRandom(random).setIgnoreEntities(false)
 				.addProcessor(new BlockIgnoreProcessor(this.ignoredBlocks.stream().map(Holder::value).toList()));
 		// A feature may only write into its own chunk and the neighbouring ones; clip the template to that area, one

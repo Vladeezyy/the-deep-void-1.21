@@ -98,7 +98,7 @@ public class WatcherBlockadeEntity extends PathfinderMob implements GeoEntity {
 
 	@Override
 	public SoundEvent getDeathSound() {
-		return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("intentionally_empty"));
+		return null;
 	}
 
 	@Override

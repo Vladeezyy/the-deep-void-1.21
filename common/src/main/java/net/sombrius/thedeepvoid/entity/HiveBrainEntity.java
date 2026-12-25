@@ -109,7 +109,7 @@ public class HiveBrainEntity extends PathfinderMob implements GeoEntity {
 
 	@Override
 	public SoundEvent getDeathSound() {
-		return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("intentionally_empty"));
+		return null;
 	}
 
 	@Override
@@ -193,7 +193,8 @@ public class HiveBrainEntity extends PathfinderMob implements GeoEntity {
 	}
 
 	@Override
-	protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+	protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
+		this.resetFallDistance();
 	}
 
 	@Override

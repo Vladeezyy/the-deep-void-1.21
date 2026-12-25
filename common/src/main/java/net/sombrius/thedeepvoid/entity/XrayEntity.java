@@ -3,8 +3,6 @@ package net.sombrius.thedeepvoid.entity;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -25,7 +23,7 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.sombrius.thedeepvoid.port.bus.RegisterSpawnPlacementsEvent;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.minecraft.world.level.material.Fluid;
 import net.sombrius.thedeepvoid.procedures.XrayOnEntityTickUpdateProcedure;
 
 public class XrayEntity extends PathfinderMob {
@@ -49,17 +47,17 @@ public class XrayEntity extends PathfinderMob {
 
 	@Override
 	public void playStepSound(BlockPos pos, BlockState blockIn) {
-		this.playSound(BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("intentionally_empty")), 0.15f, 1);
+		// silent
 	}
 
 	@Override
 	public SoundEvent getHurtSound(DamageSource ds) {
-		return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("intentionally_empty"));
+		return null;
 	}
 
 	@Override
 	public SoundEvent getDeathSound() {
-		return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("intentionally_empty"));
+		return null;
 	}
 
 	@Override
@@ -114,13 +112,9 @@ public class XrayEntity extends PathfinderMob {
 		XrayOnEntityTickUpdateProcedure.execute(this.level(), this.getX(), this.getY(), this.getZ(), this);
 	}
 
-	public boolean canDrownInFluidType(FluidType type) {
-		double x = this.getX();
-		double y = this.getY();
-		double z = this.getZ();
-		Level world = this.level();
-		Entity entity = this;
-		return false;
+	/** NeoForge's (26.4; canDrownInFluidType before) */
+	public boolean canBreatheUnderFluid(Fluid fluid) {
+		return true;
 	}
 
 	@Override
@@ -147,7 +141,8 @@ public class XrayEntity extends PathfinderMob {
 	}
 
 	@Override
-	protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+	protected void checkFallDamage(boolean onGroundIn, BlockState state, BlockPos pos) {
+		this.resetFallDistance();
 	}
 
 	@Override

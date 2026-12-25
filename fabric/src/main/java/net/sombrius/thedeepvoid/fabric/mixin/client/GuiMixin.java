@@ -11,7 +11,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
-import net.minecraft.client.DeltaTracker;
 
 import net.sombrius.thedeepvoid.port.neo.HasClientExtensions;
 import net.sombrius.thedeepvoid.port.bus.RenderGuiEvent;
@@ -21,7 +20,7 @@ import net.sombrius.thedeepvoid.port.bus.ModBus;
 @Mixin(Hud.class)
 abstract class GuiMixin {
 	@Inject(method = "extractRenderState", at = @At("HEAD"))
-	private void deepvoid$renderPre(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+	private void deepvoid$renderPre(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
 		ModBus.post(new RenderGuiEvent.Pre(guiGraphics));
 	}
 

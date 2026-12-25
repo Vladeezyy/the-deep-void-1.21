@@ -1,11 +1,12 @@
 package net.sombrius.thedeepvoid.port;
 
+import net.minecraft.client.gui.GuiPipeline;
+
 import net.minecraft.resources.Identifier;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
-import net.minecraft.client.renderer.RenderPipelines;
 
 /** The 1.20 ImageButton (one texture, hovered / disabled states stacked vertically), which 1.21 replaced by sprites. */
 public class PortImageButton extends ImageButton {
@@ -27,12 +28,12 @@ public class PortImageButton extends ImageButton {
 	}
 
 	@Override
-	public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+	public void extractContents(GuiGraphicsExtractor guiGraphics) {
 		int v = this.yTexStart;
 		if (!this.isActive())
 			v += this.yDiffTex * 2;
-		else if (this.isHoveredOrFocused())
+		else if (this.isHovered() || this.isFocused())
 			v += this.yDiffTex;
-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, this.texture, this.getX(), this.getY(), (float) this.xTexStart, (float) v, this.width, this.height, this.textureWidth, this.textureHeight);
+		guiGraphics.blit(GuiPipeline.TEXTURED, this.texture, this.getX(), this.getY(), (float) this.xTexStart, (float) v, this.width, this.height, this.textureWidth, this.textureHeight);
 	}
 }

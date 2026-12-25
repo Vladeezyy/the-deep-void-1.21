@@ -21,10 +21,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(FogRenderer.class)
 abstract class FogRendererMixin {
 	@Inject(method = "setupFog", at = @At("RETURN"))
-	private void deepvoid$renderFog(Camera camera, int renderDistance, DeltaTracker deltaTracker, float darken, ClientLevel level, CallbackInfoReturnable<FogData> cir) {
+	private void deepvoid$renderFog(Camera camera, int renderDistance, DeltaTracker deltaTracker, float darken, ClientLevel level, boolean createBossFog, CallbackInfoReturnable<FogData> cir) {
 		if (!ModBus.hasListeners(ViewportEvent.RenderFog.class))
 			return;
-		FogType fogType = camera.getFluidInCamera() == FogType.NONE ? FogType.ATMOSPHERIC : camera.getFluidInCamera();
+		FogType fogType = camera.getFogType() == FogType.NONE ? FogType.ATMOSPHERIC : camera.getFogType();
 		ModBus.post(new ViewportEvent.RenderFog(camera, deltaTracker.getGameTimeDeltaPartialTick(false), fogType, cir.getReturnValue()));
 	}
 

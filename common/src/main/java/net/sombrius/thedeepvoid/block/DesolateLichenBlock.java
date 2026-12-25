@@ -1,6 +1,8 @@
 
 package net.sombrius.thedeepvoid.block;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+
 import net.sombrius.thedeepvoid.procedures.DesolateLichenOnTickUpdateProcedure;
 import net.sombrius.thedeepvoid.procedures.DesolateLichenOnBoneMealSuccessProcedure;
 
@@ -12,7 +14,6 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.FlowerBlock;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.LevelReader;
@@ -26,7 +27,7 @@ import net.minecraft.core.BlockPos;
 public class DesolateLichenBlock extends FlowerBlock implements BonemealableBlock {
 	public DesolateLichenBlock() {
 		super(MobEffects.SPEED, 5.0f,
-				net.sombrius.thedeepvoid.port.platform.Registrar.blockProps().mapColor(MapColor.WARPED_STEM).randomTicks().sound(SoundType.ROOTS).instabreak().noCollision().offsetType(BlockBehaviour.OffsetType.NONE).pushReaction(PushReaction.POPPED));
+				net.sombrius.thedeepvoid.port.platform.Registrar.blockProps().mapColor(MapColor.WARPED_STEM).randomTicks().sound(BlockSoundSets.ROOTS).instabreak().noCollision().offsetType(BlockBehaviour.OffsetType.NONE).pushReaction(PushReaction.POPPED));
 	}
 
 	@Override

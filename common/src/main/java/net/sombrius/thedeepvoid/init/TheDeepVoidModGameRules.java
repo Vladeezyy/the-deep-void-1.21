@@ -3,9 +3,9 @@
  */
 package net.sombrius.thedeepvoid.init;
 
-import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.serialization.Codec;
 
+import net.minecraft.commands.arguments.BooleanArgument;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.gamerules.GameRule;
@@ -24,6 +24,6 @@ public class TheDeepVoidModGameRules {
 	public static final RegistryEntry<GameRule<?>, GameRule<Boolean>> GIVE_WIKI_BOOK = REGISTRY.register("give_wiki_book", () -> bool(GameRuleCategory.PLAYER, true));
 
 	private static GameRule<Boolean> bool(GameRuleCategory category, boolean defaultValue) {
-		return new GameRule<>(category, GameRuleType.BOOL, BoolArgumentType.bool(), GameRuleTypeVisitor::visitBoolean, Codec.BOOL, value -> value ? 1 : 0, defaultValue, FeatureFlagSet.of());
+		return new GameRule<>(category, GameRuleType.BOOL, BooleanArgument.INSTANCE, GameRuleTypeVisitor::visitBoolean, Codec.BOOL, value -> value ? 1 : 0, defaultValue, FeatureFlagSet.of());
 	}
 }

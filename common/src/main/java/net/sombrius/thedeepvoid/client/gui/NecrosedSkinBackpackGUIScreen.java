@@ -1,6 +1,7 @@
 package net.sombrius.thedeepvoid.client.gui;
 
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
+
 import net.sombrius.thedeepvoid.port.PortImageButton;
 
 import net.sombrius.thedeepvoid.port.neo.PacketDistributor;
@@ -37,17 +38,17 @@ public class NecrosedSkinBackpackGUIScreen extends AbstractContainerScreen<Necro
 	private static final Identifier texture = Identifier.parse("the_deep_void:textures/screens/necrosed_skin_backpack_gui.png");
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor guiGraphics, int gx, int gy, float partialTicks) {
-		super.extractBackground(guiGraphics, gx, gy, partialTicks);
-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, this.imageWidth, this.imageHeight);
+	public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+		super.extractBackground(guiGraphics);
+		guiGraphics.blit(GuiPipeline.TEXTURED, texture, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, this.imageWidth, this.imageHeight);
 
-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, Identifier.parse("the_deep_void:textures/screens/gui_tool_slot.png"), this.leftPos + -17, this.topPos + 15, 0, 0, 18, 18, 18, 18);
+		guiGraphics.blit(GuiPipeline.TEXTURED, Identifier.parse("the_deep_void:textures/screens/gui_tool_slot.png"), this.leftPos + -17, this.topPos + 15, 0, 0, 18, 18, 18, 18);
 
-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, Identifier.parse("the_deep_void:textures/screens/gui_tool_slot.png"), this.leftPos + -17, this.topPos + 33, 0, 0, 18, 18, 18, 18);
+		guiGraphics.blit(GuiPipeline.TEXTURED, Identifier.parse("the_deep_void:textures/screens/gui_tool_slot.png"), this.leftPos + -17, this.topPos + 33, 0, 0, 18, 18, 18, 18);
 
-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, Identifier.parse("the_deep_void:textures/screens/gui_tool_slot.png"), this.leftPos + -17, this.topPos + 51, 0, 0, 18, 18, 18, 18);
+		guiGraphics.blit(GuiPipeline.TEXTURED, Identifier.parse("the_deep_void:textures/screens/gui_tool_slot.png"), this.leftPos + -17, this.topPos + 51, 0, 0, 18, 18, 18, 18);
 
-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, Identifier.parse("the_deep_void:textures/screens/gui_tool_slot.png"), this.leftPos + -17, this.topPos + 69, 0, 0, 18, 18, 18, 18);
+		guiGraphics.blit(GuiPipeline.TEXTURED, Identifier.parse("the_deep_void:textures/screens/gui_tool_slot.png"), this.leftPos + -17, this.topPos + 69, 0, 0, 18, 18, 18, 18);
 
 	}
 
@@ -62,7 +63,7 @@ public class NecrosedSkinBackpackGUIScreen extends AbstractContainerScreen<Necro
 	}
 
 	@Override
-	protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+	protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
 		guiGraphics.text(this.font, Component.translatable("gui.the_deep_void.necrosed_skin_backpack_gui.label_backpack"), 7, 5, -12829636, false);
 	}
 

@@ -17,7 +17,8 @@ dependencies {
     implementation "maven.modrinth:geckolib:${geckolib_fabric_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_fabric_version}"
-    localRuntime "mezz.jei:jei-${minecraft_version}-fabric:${jei_fabric_version}"
+    // JEI brings a newer Fabric API than the one the mod is tested with
+    localRuntime("mezz.jei:jei-${minecraft_version}-fabric:${jei_fabric_version}") { exclude group: "net.fabricmc.fabric-api" }
     // JEI needs its config library at runtime (a separate mod on Fabric)
     localRuntime "net.mezzdev.config:mezz_config-${minecraft_version}-fabric:${mezz_config_version}"
     // compile-time stubs of NeoForge types in NeoForge-only overrides of the common code (not packaged)

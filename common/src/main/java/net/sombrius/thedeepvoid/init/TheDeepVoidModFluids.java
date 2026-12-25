@@ -20,19 +20,21 @@ import net.sombrius.thedeepvoid.fluid.LiquidVoidFluid;
 
 public class TheDeepVoidModFluids {
 	public static final Registrar<Fluid> REGISTRY = Registrar.create(BuiltInRegistries.FLUID, TheDeepVoidMod.MODID);
-	public static final RegistryEntry<Fluid, FlowingFluid> LIQUID_VOID = REGISTRY.register("liquid_void", () -> new LiquidVoidFluid.Source());
-	public static final RegistryEntry<Fluid, FlowingFluid> FLOWING_LIQUID_VOID = REGISTRY.register("flowing_liquid_void", () -> new LiquidVoidFluid.Flowing());
-	public static final RegistryEntry<Fluid, FlowingFluid> LIQUID_ICHOR = REGISTRY.register("liquid_ichor", () -> new LiquidIchorFluid.Source());
-	public static final RegistryEntry<Fluid, FlowingFluid> FLOWING_LIQUID_ICHOR = REGISTRY.register("flowing_liquid_ichor", () -> new LiquidIchorFluid.Flowing());
+	public static final RegistryEntry<Fluid, FlowingFluid> LIQUID_VOID = REGISTRY.register("liquid_void", () -> new LiquidVoidFluid());
+	public static final RegistryEntry<Fluid, FlowingFluid> LIQUID_ICHOR = REGISTRY.register("liquid_ichor", () -> new LiquidIchorFluid());
+
+	static {
+		// 26.4: one fluid for the source and the flowing states; the saved fluid ticks of older worlds name the flowing one
+		REGISTRY.alias("flowing_liquid_void", "liquid_void");
+		REGISTRY.alias("flowing_liquid_ichor", "liquid_ichor");
+	}
 
 	@EventBusSubscriber(value = Dist.CLIENT)
 	public static class FluidsClientSideHandler {
 		@SubscribeEvent
 		public static void clientSetup(FMLClientSetupEvent event) {
 			net.sombrius.thedeepvoid.port.PortClient.setRenderLayer(LIQUID_VOID.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.TRANSLUCENT);
-			net.sombrius.thedeepvoid.port.PortClient.setRenderLayer(FLOWING_LIQUID_VOID.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.TRANSLUCENT);
 			net.sombrius.thedeepvoid.port.PortClient.setRenderLayer(LIQUID_ICHOR.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.TRANSLUCENT);
-			net.sombrius.thedeepvoid.port.PortClient.setRenderLayer(FLOWING_LIQUID_ICHOR.get(), net.minecraft.client.renderer.chunk.ChunkSectionLayer.TRANSLUCENT);
 		}
 	}
 }

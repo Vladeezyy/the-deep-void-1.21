@@ -299,12 +299,14 @@ public final class DevScene {
 			p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new net.minecraft.world.item.ItemStack(item("soul_wings_chestplate")));
 		}));
 		at(t + 40, mc -> shot(mc, "item_armor_3"));
-		at(t + 50, mc -> server(mc, p -> {
+		// the idle animation folds the soul wings behind the back once in its 2 s
+		at(t + 55, mc -> shot(mc, "item_armor_3b"));
+		at(t + 60, mc -> server(mc, p -> {
 			p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(item("vulture_helmet")));
 			p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new net.minecraft.world.item.ItemStack(item("fly_wings_chestplate")));
 		}));
-		at(t + 90, mc -> shot(mc, "item_armor2_3"));
-		at(t + 110, Minecraft::stop);
+		at(t + 100, mc -> shot(mc, "item_armor2_3"));
+		at(t + 120, Minecraft::stop);
 	}
 
 	/** Times the End Poem (WinScreen) was open at the end of a client tick. */
@@ -347,7 +349,8 @@ public final class DevScene {
 			if (e.getEntity() instanceof net.sombrius.thedeepvoid.entity.SoulOrbEntity)
 				TheDeepVoidMod.LOGGER.info("[scene] orb damage {} from {} amount {}", e.getSource().getMsgId(), e.getSource().getEntity(), e.getAmount());
 		});
-		at(60, mc -> server(mc, p -> {
+		// the player first: an entity spawned in a chunk that is not loaded around a player yet comes back with another id
+		at(20, mc -> server(mc, p -> {
 			ServerLevel level = p.level().getServer().overworld();
 			// stone block x -2..12, y 120..123, z -2..22; air path (y 121-122): z 0..10 at x 0, x 0..10 at z 10, z 10..20 at x 10
 			for (int x = -2; x <= 12; x++)
@@ -359,6 +362,9 @@ public final class DevScene {
 			level.setBlock(new BlockPos(0, 121, 2), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
 			p.setGameMode(GameType.SURVIVAL);
 			p.teleportTo(level, 0.5, 121, 0.5, java.util.Set.of(), 0F, 0F, true);
+		}));
+		at(60, mc -> server(mc, p -> {
+			ServerLevel level = p.level().getServer().overworld();
 			Entity orb = net.sombrius.thedeepvoid.init.TheDeepVoidModEntities.SOUL_ORB.get().spawn(level, new BlockPos(0, 121, 2), EntitySpawnReason.COMMAND);
 			orbId = orb.getId();
 			TheDeepVoidMod.LOGGER.info("[scene] orb spawned id {} at {}", orbId, orb.position());
@@ -535,9 +541,72 @@ public final class DevScene {
 			});
 		});
 		t += 30;
+		// 26.4: what a dispenser does is a component of the item; the mod's fluids are one fluid each
+		at(t, mc -> server(mc, DevScene::dispensersAndPools));
+		at(t + 100, mc -> server(mc, DevScene::checkPools));
+		at(t + 110, mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+		at(t + 130, mc -> shot(mc, "pools"));
+		at(t + 132, mc -> server(mc, p -> p.teleportTo((ServerLevel) p.level(), 21.5, 116.2, 6.5, java.util.Set.of(), 0F, 0F, true)));
+		at(t + 150, mc -> {
+			TheDeepVoidMod.LOGGER.info("[scene] CHECK {} fog inside the liquid void: {}", mc.gameRenderer.mainCamera().getFogType() == net.minecraft.world.level.material.FogType.WATER ? "OK" : "FAIL",
+					mc.gameRenderer.mainCamera().getFogType());
+			shot(mc, "inside_liquid_void");
+		});
+		t += 160;
 		at(t, mc -> TheDeepVoidMod.LOGGER.info("[scene] CHECK {} End Poem: WIN_GAME packets {}, screen open {} times", WIN_GAME_PACKETS.get() == 0 && credits == 0 ? "OK" : "FAIL",
 				WIN_GAME_PACKETS.get(), credits));
 		at(t + 10, Minecraft::stop);
+	}
+
+	private static final List<ItemEntityAt> FLOATING = new ArrayList<>();
+
+	private record ItemEntityAt(String fluid, net.minecraft.world.entity.item.ItemEntity item) {
+	}
+
+	/** Two dispensers (a Sulfur TNT, a spawn egg) and a 3 blocks deep pool of each fluid with an item at its bottom (fireproof: the ichor burns like lava) */
+	private static void dispensersAndPools(ServerPlayer p) {
+		ServerLevel level = (ServerLevel) p.level();
+		p.teleportTo(level, 15.5, 121, 0.5, java.util.Set.of(), 0F, 25F, true);
+		for (BlockPos pos : BlockPos.betweenClosed(8, 114, 2, 24, 118, 10))
+			level.setBlock(pos, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+		int x = 10;
+		for (String id : List.of("sulfur_tnt", "bone_crawler_spawn_egg")) {
+			BlockPos pos = new BlockPos(x, 119, 4);
+			level.setBlock(pos, net.minecraft.world.level.block.Blocks.DISPENSER.defaultBlockState().setValue(net.minecraft.world.level.block.DispenserBlock.FACING, net.minecraft.core.Direction.SOUTH), 3);
+			((net.minecraft.world.level.block.entity.DispenserBlockEntity) level.getBlockEntity(pos)).setItem(0, new ItemStack(item(id), 2));
+			level.getBlockState(pos).tick(level, pos, level.getRandom());
+			x += 4;
+		}
+		// right after the tick: the fuse of the TNT entity is short
+		dispensed(level, new BlockPos(10, 119, 4), "sulfur_tnt_entity");
+		dispensed(level, new BlockPos(14, 119, 4), "bone_crawler");
+		FLOATING.clear();
+		x = 16;
+		for (String id : List.of("liquid_ichor", "liquid_void")) {
+			for (BlockPos pos : BlockPos.betweenClosed(x, 116, 5, x + 2, 118, 7))
+				level.setBlock(pos, BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(TheDeepVoidMod.MODID, id)).defaultBlockState(), 2);
+			var item = new net.minecraft.world.entity.item.ItemEntity(level, x + 1.5, 116.1, 6.5, new ItemStack(net.minecraft.world.item.Items.NETHERITE_INGOT));
+			item.setNeverPickUp();
+			item.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+			level.addFreshEntity(item);
+			FLOATING.add(new ItemEntityAt(id, item));
+			x += 4;
+		}
+	}
+
+	private static void dispensed(ServerLevel level, BlockPos dispenser, String entity) {
+		ItemStack left = ((net.minecraft.world.level.block.entity.DispenserBlockEntity) level.getBlockEntity(dispenser)).getItem(0);
+		var box = new net.minecraft.world.phys.AABB(dispenser.south()).inflate(1.5);
+		EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.fromNamespaceAndPath(TheDeepVoidMod.MODID, entity));
+		int spawned = level.getEntities((Entity) null, box, e -> e.getType() == type).size();
+		int items = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box).size();
+		TheDeepVoidMod.LOGGER.info("[scene] CHECK {} dispenser: {} {} spawned, {} dropped as an item, {} left of 2", spawned == 1 && items == 0 && left.getCount() == 1 ? "OK" : "FAIL", spawned, entity, items,
+				left.getCount());
+	}
+
+	private static void checkPools(ServerPlayer p) {
+		for (ItemEntityAt each : FLOATING)
+			TheDeepVoidMod.LOGGER.info("[scene] CHECK {} an item in {} floats up: y {}", each.item().getY() > 117 ? "OK" : "FAIL", each.fluid(), String.format("%.2f", each.item().getY()));
 	}
 
 	/** Issue #4: the mod's shields raise from the off hand and block like the vanilla one (1.21.5+: the blocks_attacks component). */
@@ -839,8 +908,14 @@ public final class DevScene {
 			double angle = Math.toRadians(player.getYRot() + 90 - 50 + i * 20);
 			BlockPos pos = BlockPos.containing(player.getX() + Math.cos(angle) * 7, player.getY(), player.getZ() + Math.sin(angle) * 7);
 			Entity e = type.spawn(level, pos, EntitySpawnReason.COMMAND);
-			if (e instanceof Mob mob)
+			if (e instanceof Mob mob) {
 				mob.setNoAi(true);
+				// a spawn turns them at random: face the player, or the glowing layers may be on the far side
+				float yaw = player.getYRot() + 180F;
+				mob.snapTo(mob.getX(), mob.getY(), mob.getZ(), yaw, 0F);
+				mob.setYBodyRot(yaw);
+				mob.setYHeadRot(yaw);
+			}
 			i++;
 		}
 		player.teleportTo(level, player.getX(), player.getY(), player.getZ(), java.util.Set.of(), player.getYRot(), 10.0F, true);

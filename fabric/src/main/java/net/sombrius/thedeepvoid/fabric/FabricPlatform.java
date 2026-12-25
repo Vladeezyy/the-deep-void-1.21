@@ -1,5 +1,7 @@
 package net.sombrius.thedeepvoid.fabric;
 
+import net.minecraft.core.HolderGetter;
+
 import io.netty.buffer.Unpooled;
 
 import net.fabricmc.loader.api.FabricLoader;
@@ -39,7 +41,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.Registry;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.BlockPos;
 
 import net.sombrius.thedeepvoid.port.platform.Platform;
@@ -79,6 +80,8 @@ public final class FabricPlatform implements Platform {
 	}
 
 	private static final Map<ResourceKey<?>, List<Pending>> PENDING = new LinkedHashMap<>();
+	/** Added after the entries: an alias of an entry that is not there yet logs a warning */
+	private static final List<Runnable> ALIASES = new ArrayList<>();
 	static final List<Clientbound<?>> CLIENTBOUND = new ArrayList<>();
 	static MinecraftServer server;
 
@@ -94,7 +97,7 @@ public final class FabricPlatform implements Platform {
 			}, variables -> variables.serializeNBT(registries()))).initializer(TheDeepVoidModVariables.PlayerVariables::new).buildAndRegister(TheDeepVoidModVariables.PLAYER_VARIABLES_ID);
 
 	@Nullable
-	private static HolderLookup.Provider registries() {
+	private static HolderGetter.Provider registries() {
 		return server != null ? server.registryAccess() : PortUtil.clientRegistries.get();
 	}
 
@@ -135,11 +138,19 @@ public final class FabricPlatform implements Platform {
 		}
 		if (!PENDING.isEmpty())
 			throw new IllegalStateException("Entries for registries that do not exist: " + PENDING.keySet());
+		ALIASES.forEach(Runnable::run);
+		ALIASES.clear();
 	}
 
 	@Override
 	public <R, T extends R> void register(ResourceKey<? extends Registry<R>> registry, Identifier id, Supplier<? extends T> factory) {
 		PENDING.computeIfAbsent(registry, key -> new ArrayList<>()).add(new Pending(id, factory));
+	}
+
+	@Override
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	public <R> void alias(ResourceKey<? extends Registry<R>> registry, Identifier from, Identifier to) {
+		ALIASES.add(() -> BuiltInRegistries.REGISTRY.getValueOrThrow((ResourceKey) registry).addAlias(from, to));
 	}
 
 	@Override
@@ -283,15 +294,8 @@ public final class FabricPlatform implements Platform {
 	}
 
 	@Override
-	@Nullable
-	public Object fluidType(String name) {
-		return null;
-	}
-
-	/** What the mod's NeoForge fluid types say: liquid void turns into a source like water, liquid ichor does not */
-	@Override
-	public boolean fluidConvertsToSource(Fluid fluid) {
-		return fluid == TheDeepVoidModFluids.LIQUID_VOID.get() || fluid == TheDeepVoidModFluids.FLOWING_LIQUID_VOID.get();
+	public Fluid.Properties fluidProperties(String name, Fluid.Properties properties) {
+		return properties;
 	}
 
 	@Override

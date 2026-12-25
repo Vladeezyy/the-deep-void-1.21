@@ -1,5 +1,7 @@
 package net.sombrius.thedeepvoid.fabric.mixin;
 
+import java.util.Optional;
+
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
@@ -62,14 +64,14 @@ abstract class LivingEntityMixin {
 	}
 
 	/** LivingShieldBlockEvent: a listener may let the damage through (1.21.5: the blocked amount) */
-	@WrapOperation(method = "hurtServer", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;applyItemBlocking(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)F"))
-	private float deepvoid$shieldBlock(LivingEntity self, ServerLevel level, DamageSource source, float amount, Operation<Float> original) {
-		float blocked = original.call(self, level, source, amount);
-		if (blocked <= 0)
+	@WrapOperation(method = "hurtServer", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;applyItemBlocking(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Ljava/util/Optional;"))
+	private Optional<Float> deepvoid$shieldBlock(LivingEntity self, ServerLevel level, DamageSource source, float amount, Operation<Optional<Float>> original) {
+		Optional<Float> blocked = original.call(self, level, source, amount);
+		if (blocked.isEmpty() || blocked.get() <= 0)
 			return blocked;
 		LivingShieldBlockEvent event = new LivingShieldBlockEvent(self, source, amount, true);
 		ModBus.post(event);
-		return event.getBlocked() && !event.isCanceled() ? blocked : 0;
+		return event.getBlocked() && !event.isCanceled() ? blocked : Optional.empty();
 	}
 
 	@Inject(method = "die", at = @At("HEAD"), cancellable = true)

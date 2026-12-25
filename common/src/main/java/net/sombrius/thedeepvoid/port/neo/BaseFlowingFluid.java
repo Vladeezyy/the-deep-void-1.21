@@ -1,81 +1,65 @@
 package net.sombrius.thedeepvoid.port.neo;
 
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
+import net.minecraft.world.entity.InsideBlockEffectType;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LiquidBlock;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.material.FogType;
 
-import javax.annotation.Nullable;
+import net.sombrius.thedeepvoid.port.platform.Platform;
+
 import java.util.function.Supplier;
 
 /**
- * A flowing fluid built from properties (NeoForge's {@code BaseFlowingFluid}, the calls the mod uses). The fluid type
- * is an opaque supplier: NeoForge's {@code FluidType} on NeoForge (the NeoForge module's mixin returns it from
- * {@code getFluidType()}), null on Fabric.
+ * A fluid of the mod. 26.4: the source and the flowing states are one fluid, and what NeoForge's fluid type said
+ * (movement, fog, fall distance) is in its properties; what only NeoForge has comes from {@link Platform#fluidProperties}.
+ * The fluids swim like water through the tags minecraft:water and minecraft:swimmable.
  */
 public abstract class BaseFlowingFluid extends FlowingFluid {
-	private final Supplier<?> fluidType;
-	private final Supplier<? extends Fluid> flowing;
-	private final Supplier<? extends Fluid> still;
-	@Nullable
-	private final Supplier<? extends Item> bucket;
-	@Nullable
 	private final Supplier<? extends LiquidBlock> block;
 	private final int slopeFindDistance;
 	private final int levelDecreasePerBlock;
-	private final float explosionResistance;
 	private final int tickRate;
+	/** The push of the current (NeoForge's fluid type: motion scale; water: 0.014) */
+	private final double flowScale;
+	private final boolean convertsToSource;
 
-	protected BaseFlowingFluid(Properties properties) {
-		this.fluidType = properties.fluidType;
-		this.still = properties.still;
-		this.flowing = properties.flowing;
-		this.bucket = properties.bucket;
-		this.block = properties.block;
-		this.slopeFindDistance = properties.slopeFindDistance;
-		this.levelDecreasePerBlock = properties.levelDecreasePerBlock;
-		this.explosionResistance = properties.explosionResistance;
-		this.tickRate = properties.tickRate;
-	}
-
-	/** NeoForge's FluidType of this fluid (an {@code Object} here) */
-	public Object fluidTypeObject() {
-		return this.fluidType.get();
-	}
-
-	@Override
-	public Fluid getFlowing() {
-		return this.flowing.get();
+	protected BaseFlowingFluid(String name, Fluid.Properties properties, Supplier<? extends LiquidBlock> block, int slopeFindDistance, int levelDecreasePerBlock, int tickRate, double flowScale,
+			boolean convertsToSource) {
+		super(Platform.INSTANCE.fluidProperties(name, properties.soundEvent(SoundEvents.BUCKET_FILL).explosionResistance(100f).drag(0.8f).fallDistanceMultiplier(0f).fogType(FogType.WATER)
+				.useCameraPositionForFogDetection().pathfindable()));
+		this.block = block;
+		this.slopeFindDistance = slopeFindDistance;
+		this.levelDecreasePerBlock = levelDecreasePerBlock;
+		this.tickRate = tickRate;
+		this.flowScale = flowScale;
+		this.convertsToSource = convertsToSource;
 	}
 
 	@Override
-	public Fluid getSource() {
-		return this.still.get();
+	public double getFlowScale(Level level) {
+		return this.flowScale;
 	}
 
-	/** NeoForge asks the fluid type instead; Fabric asks the loader what the mod's fluid type says */
+	@Override
+	protected void entityInside(Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier) {
+		effectApplier.apply(InsideBlockEffectType.EXTINGUISH);
+	}
+
 	@Override
 	protected boolean canConvertToSource(ServerLevel level) {
-		return net.sombrius.thedeepvoid.port.platform.Platform.INSTANCE.fluidConvertsToSource(this);
-	}
-
-	@Override
-	protected void beforeDestroyingBlock(LevelAccessor level, BlockPos pos, BlockState state) {
-		BlockEntity blockEntity = state.hasBlockEntity() ? level.getBlockEntity(pos) : null;
-		Block.dropResources(state, level, pos, blockEntity);
+		return this.convertsToSource;
 	}
 
 	@Override
@@ -89,13 +73,8 @@ public abstract class BaseFlowingFluid extends FlowingFluid {
 	}
 
 	@Override
-	public Item getBucket() {
-		return this.bucket != null ? this.bucket.get() : Items.AIR;
-	}
-
-	@Override
-	protected boolean canBeReplacedWith(FluidState state, BlockGetter level, BlockPos pos, Fluid fluid, Direction direction) {
-		return direction == Direction.DOWN && !isSame(fluid);
+	protected boolean canBeReplacedWith(FluidState state, BlockGetter level, BlockPos pos, FluidState other, Direction direction) {
+		return direction == Direction.DOWN && !other.is(this);
 	}
 
 	@Override
@@ -104,69 +83,7 @@ public abstract class BaseFlowingFluid extends FlowingFluid {
 	}
 
 	@Override
-	protected float getExplosionResistance() {
-		return this.explosionResistance;
-	}
-
-	@Override
 	protected BlockState createLegacyBlock(FluidState state) {
-		if (this.block != null)
-			return this.block.get().defaultBlockState().setValue(LiquidBlock.LEVEL, getLegacyLevel(state));
-		return Blocks.AIR.defaultBlockState();
-	}
-
-	@Override
-	public boolean isSame(Fluid fluid) {
-		return fluid == this.still.get() || fluid == this.flowing.get();
-	}
-
-	public static class Properties {
-		private final Supplier<?> fluidType;
-		private final Supplier<? extends Fluid> still;
-		private final Supplier<? extends Fluid> flowing;
-		@Nullable
-		private Supplier<? extends Item> bucket;
-		@Nullable
-		private Supplier<? extends LiquidBlock> block;
-		private int slopeFindDistance = 4;
-		private int levelDecreasePerBlock = 1;
-		private float explosionResistance = 1;
-		private int tickRate = 5;
-
-		public Properties(Supplier<?> fluidType, Supplier<? extends Fluid> still, Supplier<? extends Fluid> flowing) {
-			this.fluidType = fluidType;
-			this.still = still;
-			this.flowing = flowing;
-		}
-
-		public Properties bucket(Supplier<? extends Item> bucket) {
-			this.bucket = bucket;
-			return this;
-		}
-
-		public Properties block(Supplier<? extends LiquidBlock> block) {
-			this.block = block;
-			return this;
-		}
-
-		public Properties slopeFindDistance(int slopeFindDistance) {
-			this.slopeFindDistance = slopeFindDistance;
-			return this;
-		}
-
-		public Properties levelDecreasePerBlock(int levelDecreasePerBlock) {
-			this.levelDecreasePerBlock = levelDecreasePerBlock;
-			return this;
-		}
-
-		public Properties explosionResistance(float explosionResistance) {
-			this.explosionResistance = explosionResistance;
-			return this;
-		}
-
-		public Properties tickRate(int tickRate) {
-			this.tickRate = tickRate;
-			return this;
-		}
+		return this.block.get().defaultBlockState().setValue(LiquidBlock.LEVEL, getLegacyLevel(state));
 	}
 }

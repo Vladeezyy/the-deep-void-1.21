@@ -1128,6 +1128,15 @@
           ]
         }
       }
+    },
+    {
+      "type": "minecraft:block",
+      "result_state": {
+        "id": "minecraft:deepslate",
+        "properties": {
+          "axis": "y"
+        }
+      }
     }
   ]
 }

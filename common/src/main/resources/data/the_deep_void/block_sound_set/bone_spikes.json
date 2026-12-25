@@ -1,0 +1,5 @@
+{
+  "break_sound": "minecraft:block.bone_block.break",
+  "place_sound": "minecraft:block.bone_block.place",
+  "hit_sound": "minecraft:block.nether_wood.hit"
+}

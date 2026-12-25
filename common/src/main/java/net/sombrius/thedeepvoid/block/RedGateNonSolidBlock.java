@@ -1,6 +1,8 @@
 
 package net.sombrius.thedeepvoid.block;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+
 import net.minecraft.world.level.LevelReader;
 import javax.annotation.Nullable;
 
@@ -17,7 +19,6 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.BlockGetter;
@@ -32,7 +33,7 @@ import net.minecraft.core.BlockPos;
 
 public class RedGateNonSolidBlock extends Block {
 	public RedGateNonSolidBlock() {
-		super(net.sombrius.thedeepvoid.port.platform.Registrar.blockProps().instrument(NoteBlockInstrument.BASEDRUM).sound(SoundType.GLASS).strength(-1, 3600000).noCollision().noOcclusion().pushReaction(PushReaction.IMMOVEABLE).isRedstoneConductor((bs, br, bp) -> false));
+		super(net.sombrius.thedeepvoid.port.platform.Registrar.blockProps().instrument(NoteBlockInstrument.BASEDRUM).sound(BlockSoundSets.GLASS).strength(-1, 3600000).noCollision().noOcclusion().pushReaction(PushReaction.IMMOVEABLE).isRedstoneConductor((bs, br, bp) -> false));
 	}
 
 	@Override

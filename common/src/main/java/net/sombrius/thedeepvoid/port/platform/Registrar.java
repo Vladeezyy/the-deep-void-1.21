@@ -71,7 +71,9 @@ public final class Registrar<R> {
                 java.util.List.of(new net.minecraft.world.item.component.BlocksAttacks.DamageReduction(90.0F, java.util.Optional.empty(), 0.0F, 1.0F)),
                 new net.minecraft.world.item.component.BlocksAttacks.ItemDamageFunction(3.0F, 1.0F, 1.0F), java.util.Optional.of(context.getOrThrow(net.minecraft.tags.DamageTypeTags.BYPASSES_SHIELD)),
                 java.util.Optional.of(net.minecraft.sounds.SoundEvents.SHIELD_BLOCK), java.util.Optional.of(net.minecraft.sounds.SoundEvents.SHIELD_BREAK)))
-            .component(net.minecraft.core.component.DataComponents.BREAK_SOUND, net.minecraft.sounds.SoundEvents.SHIELD_BREAK);
+            .component(net.minecraft.core.component.DataComponents.BREAK_SOUND, net.minecraft.sounds.SoundEvents.SHIELD_BREAK)
+            // 26.4: a dispenser equips what says so
+            .dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.EQUIPMENT);
     }
 
     /** New block properties with the id of the block being registered */
@@ -101,6 +103,11 @@ public final class Registrar<R> {
     public <T extends R> RegistryEntry<R, T> register(String name, Function<Identifier, ? extends T> factory) {
         Identifier id = Identifier.fromNamespaceAndPath(this.modId, name);
         return this.register(name, () -> factory.apply(id));
+    }
+
+    /** What was saved under the first name is read as the second */
+    public void alias(String from, String to) {
+        Platform.INSTANCE.alias(this.registryKey, Identifier.fromNamespaceAndPath(this.modId, from), Identifier.fromNamespaceAndPath(this.modId, to));
     }
 
     public Collection<RegistryEntry<R, ? extends R>> getEntries() {

@@ -1,5 +1,14 @@
 package net.sombrius.thedeepvoid.neoforge;
 
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.particle.ParticleResources;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import net.sombrius.thedeepvoid.init.TheDeepVoidModFluids;
 
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
@@ -9,10 +18,8 @@ import net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtension
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderHudEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -48,9 +55,6 @@ import net.sombrius.thedeepvoid.port.PortArmPoses;
 import net.sombrius.thedeepvoid.port.ArmPoses;
 import net.sombrius.thedeepvoid.init.TheDeepVoidModMobEffects;
 import net.sombrius.thedeepvoid.init.TheDeepVoidModItems;
-import net.sombrius.thedeepvoid.init.TheDeepVoidModFluidTypes;
-import net.sombrius.thedeepvoid.fluid.types.LiquidVoidFluidType;
-import net.sombrius.thedeepvoid.fluid.types.LiquidIchorFluidType;
 import net.sombrius.thedeepvoid.TheDeepVoidMod;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -78,35 +82,18 @@ public final class TheDeepVoidNeoForgeClient {
 
 		// Vanilla client maps (ItemProperties, ItemBlockRenderTypes) are not thread safe: run on the main thread, not on FML's parallel worker
 		modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(() -> ModBus.post(new net.sombrius.thedeepvoid.port.bus.FMLClientSetupEvent())));
-		modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> ModBus.post(new net.sombrius.thedeepvoid.port.bus.EntityRenderersEvent.RegisterRenderers(
-				new net.sombrius.thedeepvoid.port.bus.EntityRenderersEvent.RegisterRenderers.Sink() {
-					@Override
-					public <T extends Entity> void register(EntityType<? extends T> type, EntityRendererProvider<T> provider) {
-						event.registerEntityRenderer(type, provider);
-					}
-				})));
+		modBus.addListener(TheDeepVoidNeoForgeClient::registerClientEntries);
 		modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions event) -> ModBus.post(new net.sombrius.thedeepvoid.port.bus.EntityRenderersEvent.RegisterLayerDefinitions(event::registerLayerDefinition)));
-		modBus.addListener((RegisterParticleProvidersEvent event) -> ModBus.post(new net.sombrius.thedeepvoid.port.bus.RegisterParticleProvidersEvent(
-				new net.sombrius.thedeepvoid.port.bus.RegisterParticleProvidersEvent.Sink() {
-					@Override
-					public <T extends ParticleOptions> void register(ParticleType<T> type, net.minecraft.client.particle.ParticleResources.SpriteParticleRegistration<T> registration) {
-						event.registerSpriteSet(type, registration);
-					}
-				})));
-		modBus.addListener((RegisterMenuScreensEvent event) -> ModBus.post(new net.sombrius.thedeepvoid.port.bus.RegisterMenuScreensEvent(event::register)));
 		modBus.addListener((RegisterKeyMappingsEvent event) -> ModBus.post(new net.sombrius.thedeepvoid.port.bus.RegisterKeyMappingsEvent(event::register)));
 		modBus.addListener(TheDeepVoidNeoForgeClient::registerClientExtensions);
 		modBus.addListener(TheDeepVoidNeoForgeClient::registerFluidModels);
-		// 1.21.4: MCreator's item properties are one range select property (port.PortItemProperties)
-		modBus.addListener((net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent event) -> event.register(net.sombrius.thedeepvoid.port.PortItemProperties.ID,
-				net.sombrius.thedeepvoid.port.PortItemProperties.MAP_CODEC));
 
 		IEventBus bus = NeoForge.EVENT_BUS;
 		// 1.21.2: the JEI recipe types the server sent (port.PortRecipeSync), before JEI reads them
 		bus.addListener(net.neoforged.bus.api.EventPriority.HIGH, (net.neoforged.neoforge.client.event.RecipesReceivedEvent event) -> net.sombrius.thedeepvoid.port.PortRecipeSync.setRecipes(event.getRecipeMap()));
 		bus.addListener((ClientTickEvent.Pre event) -> ModBus.post(new net.sombrius.thedeepvoid.port.bus.ClientTickEvent.Pre()));
 		bus.addListener((ClientTickEvent.Post event) -> ModBus.post(new net.sombrius.thedeepvoid.port.bus.ClientTickEvent.Post()));
-		bus.addListener((RenderGuiEvent.Pre event) -> ModBus.post(new net.sombrius.thedeepvoid.port.bus.RenderGuiEvent.Pre(event.getGuiGraphics())));
+		bus.addListener((RenderHudEvent.Pre event) -> ModBus.post(new net.sombrius.thedeepvoid.port.bus.RenderGuiEvent.Pre(event.getGuiGraphics())));
 		bus.addListener((ScreenEvent.Render.Post event) -> ModBus.post(new net.sombrius.thedeepvoid.port.bus.ScreenEvent.Render.Post(event.getScreen(), event.getGuiGraphics())));
 		bus.addListener((RenderFrameEvent.Post event) -> {
 			if (ModBus.hasListeners(net.sombrius.thedeepvoid.port.bus.RenderFrameEvent.Post.class))
@@ -127,8 +114,8 @@ public final class TheDeepVoidNeoForgeClient {
 	/** The mod's item and effect extensions (port.neo) as NeoForge's, and the fluid types' own */
 	/** 26.1: fluid textures are fluid models (1.21.1: the fluid types' client extensions) */
 	private static void registerFluidModels(net.neoforged.neoforge.client.event.RegisterFluidModelsEvent event) {
-		event.register(fluidModel("the_deep_void:block/liquid_void", "the_deep_void:block/liquid_void"), TheDeepVoidModFluids.LIQUID_VOID.get(), TheDeepVoidModFluids.FLOWING_LIQUID_VOID.get());
-		event.register(fluidModel("the_deep_void:block/liquid_ichor_still", "the_deep_void:block/liquid_ichor_flow"), TheDeepVoidModFluids.LIQUID_ICHOR.get(), TheDeepVoidModFluids.FLOWING_LIQUID_ICHOR.get());
+		event.register(TheDeepVoidModFluids.LIQUID_VOID.get(), fluidModel("the_deep_void:block/liquid_void", "the_deep_void:block/liquid_void"));
+		event.register(TheDeepVoidModFluids.LIQUID_ICHOR.get(), fluidModel("the_deep_void:block/liquid_ichor_still", "the_deep_void:block/liquid_ichor_flow"));
 	}
 
 	private static net.minecraft.client.renderer.block.FluidModel.Unbaked fluidModel(String still, String flowing) {
@@ -155,7 +142,7 @@ public final class TheDeepVoidNeoForgeClient {
 			}
 
 			@Override
-			public boolean applyForgeHandTransform(PoseStack poseStack, net.minecraft.client.renderer.state.level.PlayerRenderState playerState, HumanoidArm arm, ItemStack itemInHand, float partialTick,
+			public boolean applyCustomHandTransform(PoseStack poseStack, net.minecraft.client.renderer.state.level.PlayerRenderState playerState, HumanoidArm arm, ItemStack itemInHand, float partialTick,
 					float equipProcess, float swingProcess) {
 				// 26.3: a render state; in first person it is the local player's
 				LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
@@ -191,5 +178,34 @@ public final class TheDeepVoidNeoForgeClient {
 				return ours.extractInventoryText(instance, screen, guiGraphics, x, y, canvasWidth, color);
 			}
 		};
+	}
+
+	/** 26.4: renderers, particle providers and screens are client registries, filled in RegisterEvent */
+	private static void registerClientEntries(RegisterEvent event) {
+		if (event.getRegistryKey() == ClientRegistries.ENTITY_RENDERER) {
+			ModBus.post(new net.sombrius.thedeepvoid.port.bus.EntityRenderersEvent.RegisterRenderers(new net.sombrius.thedeepvoid.port.bus.EntityRenderersEvent.RegisterRenderers.Sink() {
+				@Override
+				public <T extends Entity> void register(EntityType<? extends T> type, EntityRendererProvider<T> provider) {
+					event.register(ClientRegistries.ENTITY_RENDERER, BuiltInRegistries.ENTITY_TYPE.getKey(type), () -> provider);
+				}
+			}));
+		} else if (event.getRegistryKey() == ClientRegistries.PARTICLE_PROVIDER) {
+			ModBus.post(new net.sombrius.thedeepvoid.port.bus.RegisterParticleProvidersEvent(new net.sombrius.thedeepvoid.port.bus.RegisterParticleProvidersEvent.Sink() {
+				@Override
+				public <T extends ParticleOptions> void register(ParticleType<T> type, ParticleResources.SpriteParticleRegistration<T> registration) {
+					event.register(ClientRegistries.PARTICLE_PROVIDER, BuiltInRegistries.PARTICLE_TYPE.getKey(type), () -> ParticleResources.instantiateSpriteParticleRegistration(type, registration));
+				}
+			}));
+		} else if (event.getRegistryKey() == ClientRegistries.MENU_SCREEN) {
+			ModBus.post(new net.sombrius.thedeepvoid.port.bus.RegisterMenuScreensEvent(new net.sombrius.thedeepvoid.port.bus.RegisterMenuScreensEvent.Sink() {
+				@Override
+				public <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void register(MenuType<? extends M> type, MenuScreens.ScreenConstructor<M, U> constructor) {
+					event.register(ClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(type), () -> constructor);
+				}
+			}));
+		} else if (event.getRegistryKey() == ClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE) {
+			// 1.21.4: MCreator's item properties are one range select property (port.PortItemProperties)
+			event.register(ClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, net.sombrius.thedeepvoid.port.PortItemProperties.ID, () -> net.sombrius.thedeepvoid.port.PortItemProperties.MAP_CODEC);
+		}
 	}
 }

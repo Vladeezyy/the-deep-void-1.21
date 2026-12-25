@@ -15,7 +15,8 @@
       "destroy_on_use": true
     },
     "minecraft:visual/ambient_light_color": "#0a0a0a",
-    "minecraft:visual/cloud_color": "#00ffffff"
+    "minecraft:visual/cloud_color": "#00ffffff",
+    "minecraft:visual/has_sky_occluder": true
   },
   "coordinate_scale": 1.0,
   "has_ceiling": false,

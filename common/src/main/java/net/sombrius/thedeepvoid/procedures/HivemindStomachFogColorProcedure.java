@@ -34,10 +34,10 @@ public class HivemindStomachFogColorProcedure {
 			provider.setGreen((color >> 8 & 255) / 255.0F);
 			provider.setBlue((color & 255) / 255.0F);
 		} else {
-			level = Mth.clamp(level, 0.0F, 1.0F);
-			provider.setRed(Mth.clamp(Mth.lerp(level, Mth.clamp(provider.getRed(), 0.0F, 1.0F), (color >> 16 & 255) / 255.0F), 0.0F, 1.0F));
-			provider.setGreen(Mth.clamp(Mth.lerp(level, Mth.clamp(provider.getGreen(), 0.0F, 1.0F), (color >> 8 & 255) / 255.0F), 0.0F, 1.0F));
-			provider.setBlue(Mth.clamp(Mth.lerp(level, Mth.clamp(provider.getBlue(), 0.0F, 1.0F), (color & 255) / 255.0F), 0.0F, 1.0F));
+			level = Math.clamp(level, 0.0F, 1.0F);
+			provider.setRed(Math.clamp(Mth.lerp(level, Math.clamp(provider.getRed(), 0.0F, 1.0F), (color >> 16 & 255) / 255.0F), 0.0F, 1.0F));
+			provider.setGreen(Math.clamp(Mth.lerp(level, Math.clamp(provider.getGreen(), 0.0F, 1.0F), (color >> 8 & 255) / 255.0F), 0.0F, 1.0F));
+			provider.setBlue(Math.clamp(Mth.lerp(level, Math.clamp(provider.getBlue(), 0.0F, 1.0F), (color & 255) / 255.0F), 0.0F, 1.0F));
 		}
 	}
 

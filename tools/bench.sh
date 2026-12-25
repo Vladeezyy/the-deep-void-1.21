@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 # a thread dump first: a hang shows where it waits
 LOADER=${LOADER:-neoforge}
 case $LOADER in
-	neoforge) PROC='fml.modFolders=the_deep_void' ;;
+	neoforge) PROC="fml\.modFolders=the_deep_void%%$(printf '%s' "$PWD" | sed 's/[.+]/\\&/g')/" ;;
 	fabric) PROC="fabric\.dli\.config=.*$(basename "$PWD" | sed 's/ /@@0020/g; s/[.+]/\\&/g')/" ;;
 esac
 kill_dev() {

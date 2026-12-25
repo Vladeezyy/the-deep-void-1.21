@@ -7,14 +7,8 @@
         "tick_chance": 0.0111
       }
     },
-    "minecraft:audio/background_music": {
-      "default": {
-        "max_delay": 24000,
-        "min_delay": 12000,
-        "sound": "intentionally_empty",
-        "replace_current_music": true
-      }
-    },
+    "minecraft:audio/background_music": {},
+    "minecraft:audio/music_volume": 0.0,
     "minecraft:visual/ambient_particles": [
       {
         "particle": {

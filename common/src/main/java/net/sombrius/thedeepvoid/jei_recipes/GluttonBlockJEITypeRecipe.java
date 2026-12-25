@@ -1,10 +1,11 @@
 package net.sombrius.thedeepvoid.jei_recipes;
 
+import net.minecraft.core.HolderGetter;
+
 import net.minecraft.world.item.ItemStackTemplate;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -42,7 +43,7 @@ public class GluttonBlockJEITypeRecipe implements Recipe<RecipeInput> {
 		return output.create();
 	}
 
-	public ItemStack getResultItem(HolderLookup.Provider provider) {
+	public ItemStack getResultItem(HolderGetter.Provider provider) {
 		return output.create();
 	}
 

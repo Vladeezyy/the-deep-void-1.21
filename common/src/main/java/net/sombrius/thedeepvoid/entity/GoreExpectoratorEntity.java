@@ -171,7 +171,7 @@ public class GoreExpectoratorEntity extends Monster implements RangedAttackMob, 
 				}
 				((GoreExpectoratorEntity) rangedAttackMob).entityData.set(SHOOT, true);
 				float f = (float) Math.sqrt(d0) / this.attackRadius;
-				float f1 = Mth.clamp(f, 0.1F, 1.0F);
+				float f1 = Math.clamp(f, 0.1F, 1.0F);
 				this.rangedAttackMob.performRangedAttack(this.target, f1);
 				this.attackTime = Mth.floor(f * (float) (this.attackIntervalMax - this.attackIntervalMin) + (float) this.attackIntervalMin);
 			} else if (this.attackTime < 0) {

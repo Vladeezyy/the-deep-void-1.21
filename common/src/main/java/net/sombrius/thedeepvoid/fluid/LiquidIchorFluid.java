@@ -4,26 +4,23 @@ package net.sombrius.thedeepvoid.fluid;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.FluidState;
+import net.sombrius.thedeepvoid.TheDeepVoidMod;
 import net.sombrius.thedeepvoid.port.neo.BaseFlowingFluid;
 import net.sombrius.thedeepvoid.init.TheDeepVoidModBlocks;
-import net.sombrius.thedeepvoid.init.TheDeepVoidModFluids;
-import net.sombrius.thedeepvoid.init.TheDeepVoidModItems;
 import net.sombrius.thedeepvoid.init.TheDeepVoidModParticleTypes;
 import net.sombrius.thedeepvoid.procedures.LiquidIchorCheckBelowProcedure;
 
-public abstract class LiquidIchorFluid extends BaseFlowingFluid {
-	public static final BaseFlowingFluid.Properties PROPERTIES = new BaseFlowingFluid.Properties(() -> net.sombrius.thedeepvoid.port.platform.Platform.INSTANCE.fluidType("liquid_ichor"), () -> TheDeepVoidModFluids.LIQUID_ICHOR.get(),
-			() -> TheDeepVoidModFluids.FLOWING_LIQUID_ICHOR.get()).explosionResistance(100f).tickRate(7).levelDecreasePerBlock(2).slopeFindDistance(2).bucket(() -> TheDeepVoidModItems.LIQUID_ICHOR_BUCKET.get())
-			.block(() -> (LiquidBlock) TheDeepVoidModBlocks.LIQUID_ICHOR.get());
-
-	private LiquidIchorFluid() {
-		super(PROPERTIES);
+public class LiquidIchorFluid extends BaseFlowingFluid {
+	public LiquidIchorFluid() {
+		super("liquid_ichor", Fluid.Properties.of().bucketItem(ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(TheDeepVoidMod.MODID, "liquid_ichor_bucket"))),
+				() -> (LiquidBlock) TheDeepVoidModBlocks.LIQUID_ICHOR.get(), 2, 2, 7, 0.007, false);
 	}
 
 	@Override
@@ -34,30 +31,5 @@ public abstract class LiquidIchorFluid extends BaseFlowingFluid {
 	@Override
 	protected void beforeDestroyingBlock(LevelAccessor world, BlockPos pos, BlockState blockstate) {
 		LiquidIchorCheckBelowProcedure.execute(world, pos.getX(), pos.getY(), pos.getZ());
-	}
-
-	public static class Source extends LiquidIchorFluid {
-		public int getAmount(FluidState state) {
-			return 8;
-		}
-
-		public boolean isSource(FluidState state) {
-			return true;
-		}
-	}
-
-	public static class Flowing extends LiquidIchorFluid {
-		protected void createFluidStateDefinition(StateDefinition.Builder<Fluid, FluidState> builder) {
-			super.createFluidStateDefinition(builder);
-			builder.add(LEVEL);
-		}
-
-		public int getAmount(FluidState state) {
-			return state.getValue(LEVEL);
-		}
-
-		public boolean isSource(FluidState state) {
-			return false;
-		}
 	}
 }

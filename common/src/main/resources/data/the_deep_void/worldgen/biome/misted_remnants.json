@@ -6,14 +6,8 @@
         "tick_chance": 0.0111
       }
     },
-    "minecraft:audio/background_music": {
-      "default": {
-        "max_delay": 24000,
-        "min_delay": 12000,
-        "sound": "intentionally_empty",
-        "replace_current_music": true
-      }
-    },
+    "minecraft:audio/background_music": {},
+    "minecraft:audio/music_volume": 0.0,
     "minecraft:visual/fog_color": "#000000",
     "minecraft:visual/sky_color": "#000000",
     "minecraft:visual/water_fog_color": "#000000"

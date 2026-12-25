@@ -1,7 +1,8 @@
 
 package net.sombrius.thedeepvoid.client.screens;
 
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
@@ -36,30 +37,30 @@ public class PerilChargesOverlay {
 			z = entity.getZ();
 		}
 		if (PerilChargesDisplayOverlayIngameProcedure.execute(entity)) {
-			event.getGuiGraphics().blit(RenderPipelines.GUI_TEXTURED, Identifier.parse("the_deep_void:textures/screens/peril_skull_empty.png"), w / 2 + -25, h / 2 + 16, 0, 0, 9, 9, 9, 9);
+			event.getGuiGraphics().blit(GuiPipeline.TEXTURED, Identifier.parse("the_deep_void:textures/screens/peril_skull_empty.png"), w / 2 + -25, h / 2 + 16, 0, 0, 9, 9, 9, 9);
 
-			event.getGuiGraphics().blit(RenderPipelines.GUI_TEXTURED, Identifier.parse("the_deep_void:textures/screens/peril_skull_empty.png"), w / 2 + -15, h / 2 + 16, 0, 0, 9, 9, 9, 9);
+			event.getGuiGraphics().blit(GuiPipeline.TEXTURED, Identifier.parse("the_deep_void:textures/screens/peril_skull_empty.png"), w / 2 + -15, h / 2 + 16, 0, 0, 9, 9, 9, 9);
 
-			event.getGuiGraphics().blit(RenderPipelines.GUI_TEXTURED, Identifier.parse("the_deep_void:textures/screens/peril_skull_empty.png"), w / 2 + -5, h / 2 + 16, 0, 0, 9, 9, 9, 9);
+			event.getGuiGraphics().blit(GuiPipeline.TEXTURED, Identifier.parse("the_deep_void:textures/screens/peril_skull_empty.png"), w / 2 + -5, h / 2 + 16, 0, 0, 9, 9, 9, 9);
 
-			event.getGuiGraphics().blit(RenderPipelines.GUI_TEXTURED, Identifier.parse("the_deep_void:textures/screens/peril_skull_empty.png"), w / 2 + 5, h / 2 + 16, 0, 0, 9, 9, 9, 9);
+			event.getGuiGraphics().blit(GuiPipeline.TEXTURED, Identifier.parse("the_deep_void:textures/screens/peril_skull_empty.png"), w / 2 + 5, h / 2 + 16, 0, 0, 9, 9, 9, 9);
 
-			event.getGuiGraphics().blit(RenderPipelines.GUI_TEXTURED, Identifier.parse("the_deep_void:textures/screens/peril_skull_empty.png"), w / 2 + 15, h / 2 + 16, 0, 0, 9, 9, 9, 9);
+			event.getGuiGraphics().blit(GuiPipeline.TEXTURED, Identifier.parse("the_deep_void:textures/screens/peril_skull_empty.png"), w / 2 + 15, h / 2 + 16, 0, 0, 9, 9, 9, 9);
 
 			if (PerilShowSkull1Procedure.execute(entity)) {
-				event.getGuiGraphics().blit(RenderPipelines.GUI_TEXTURED, Identifier.parse("the_deep_void:textures/screens/peril_full_skull.png"), w / 2 + -25, h / 2 + 16, 0, 0, 9, 9, 9, 9);
+				event.getGuiGraphics().blit(GuiPipeline.TEXTURED, Identifier.parse("the_deep_void:textures/screens/peril_full_skull.png"), w / 2 + -25, h / 2 + 16, 0, 0, 9, 9, 9, 9);
 			}
 			if (PerilShowSkull2Procedure.execute(entity)) {
-				event.getGuiGraphics().blit(RenderPipelines.GUI_TEXTURED, Identifier.parse("the_deep_void:textures/screens/peril_full_skull.png"), w / 2 + -15, h / 2 + 16, 0, 0, 9, 9, 9, 9);
+				event.getGuiGraphics().blit(GuiPipeline.TEXTURED, Identifier.parse("the_deep_void:textures/screens/peril_full_skull.png"), w / 2 + -15, h / 2 + 16, 0, 0, 9, 9, 9, 9);
 			}
 			if (PerilShowSkull3Procedure.execute(entity)) {
-				event.getGuiGraphics().blit(RenderPipelines.GUI_TEXTURED, Identifier.parse("the_deep_void:textures/screens/peril_full_skull.png"), w / 2 + -5, h / 2 + 16, 0, 0, 9, 9, 9, 9);
+				event.getGuiGraphics().blit(GuiPipeline.TEXTURED, Identifier.parse("the_deep_void:textures/screens/peril_full_skull.png"), w / 2 + -5, h / 2 + 16, 0, 0, 9, 9, 9, 9);
 			}
 			if (PerilShowSkull4Procedure.execute(entity)) {
-				event.getGuiGraphics().blit(RenderPipelines.GUI_TEXTURED, Identifier.parse("the_deep_void:textures/screens/peril_full_skull.png"), w / 2 + 5, h / 2 + 16, 0, 0, 9, 9, 9, 9);
+				event.getGuiGraphics().blit(GuiPipeline.TEXTURED, Identifier.parse("the_deep_void:textures/screens/peril_full_skull.png"), w / 2 + 5, h / 2 + 16, 0, 0, 9, 9, 9, 9);
 			}
 			if (PerilShowSkull5Procedure.execute(entity)) {
-				event.getGuiGraphics().blit(RenderPipelines.GUI_TEXTURED, Identifier.parse("the_deep_void:textures/screens/peril_full_skull.png"), w / 2 + 15, h / 2 + 16, 0, 0, 9, 9, 9, 9);
+				event.getGuiGraphics().blit(GuiPipeline.TEXTURED, Identifier.parse("the_deep_void:textures/screens/peril_full_skull.png"), w / 2 + 15, h / 2 + 16, 0, 0, 9, 9, 9, 9);
 			}
 		}
 	}

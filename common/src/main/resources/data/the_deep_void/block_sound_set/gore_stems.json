@@ -1,0 +1,7 @@
+{
+  "break_sound": "the_deep_void:flesh_block_place",
+  "step_sound": "the_deep_void:flesh_block_step",
+  "place_sound": "the_deep_void:flesh_block_place",
+  "hit_sound": "minecraft:block.slime_block.hit",
+  "fall_sound": "the_deep_void:flesh_block_step"
+}

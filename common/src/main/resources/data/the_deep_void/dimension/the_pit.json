@@ -132,12 +132,6 @@
           "upper_bound": 320
         }
       },
-      "default_block": {
-        "id": "minecraft:deepslate",
-        "properties": {
-          "axis": "y"
-        }
-      },
       "default_fluid": "minecraft:air",
       "disable_mob_generation": false,
       "legacy_random_source": false,
@@ -148,9 +142,7 @@
       },
       "noise_router": {
         "chunk_surface_level": {
-          "type": "minecraft:interpolated",
-          "cell_size_xz": 16,
-          "cell_size_y": 1,
+          "type": "minecraft:upscale",
           "input": {
             "type": "minecraft:find_top_surface",
             "density": {
@@ -219,6 +211,18 @@
             "cell_height": 8,
             "lower_bound": -64,
             "upper_bound": 320
+          },
+          "x": {
+            "cell_size": 16,
+            "mode": "interpolate_linear"
+          },
+          "y": {
+            "cell_size": 1,
+            "mode": "interpolate_linear"
+          },
+          "z": {
+            "cell_size": 16,
+            "mode": "interpolate_linear"
           }
         },
         "continents": "minecraft:overworld/continents",
@@ -234,9 +238,7 @@
                 "type": "minecraft:mul",
                 "left": 0.64,
                 "right": {
-                  "type": "minecraft:interpolated",
-                  "cell_size_xz": 4,
-                  "cell_size_y": 8,
+                  "type": "minecraft:upscale",
                   "input": {
                     "type": "minecraft:blend_density",
                     "input": {
@@ -363,6 +365,18 @@
                         }
                       }
                     }
+                  },
+                  "x": {
+                    "cell_size": 4,
+                    "mode": "interpolate_linear"
+                  },
+                  "y": {
+                    "cell_size": 8,
+                    "mode": "interpolate_linear"
+                  },
+                  "z": {
+                    "cell_size": 4,
+                    "mode": "interpolate_linear"
                   }
                 }
               }

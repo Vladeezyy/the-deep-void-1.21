@@ -441,6 +441,12 @@ NeoForge 26.4.1.5-beta, Fabric API 0.170.1+26.4.1, GeckoLib 5.6, JEI 32.5; compi
   The roof entrance of the Weaver of Souls' sepulcher is the original's: the structure file is byte-identical and the
   original opens no exit after the fight.
 
+- **Release jars and 26.3 worlds** (1.99.3.1.11): the NeoForge jar starts on real servers with 26.4.0.34-beta and 26.4.1.5-beta,
+  the Fabric jar on a production server with Fabric API 0.170.1. A 26.3 world keeps its seed and dimensions on both
+  loaders, and so does a world with the dimensions saved in `world_gen_settings.dat` (as "Re-Create World" does; made by
+  editing the file): both loaders skip the old entry (`LenientUnboundedMapCodec`, `FailSoftMapCodec`, one ERROR line per
+  dimension) and take the dimension from the mod.
+
 ## Known, unchanged from 1.20.1
 
 - Rotten bone pile deltas (vanilla `delta_feature`, size up to 16 + rim up to 8) can reach past the chunks a feature may

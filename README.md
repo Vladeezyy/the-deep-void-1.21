@@ -14,6 +14,11 @@
 An unofficial port of **[The Deep Void](https://www.curseforge.com/minecraft/mc-mods/the-deep-void)** v1.99.3.1
 by **Sombrius** from Forge 1.20.1 to **NeoForge 1.21.1**, with all of its content.
 
+<p>
+  <a href="https://discord.gg/FPCQumm8kn"><img src="docs/images/discord.png" alt="Chat with us on Discord" height="56"></a>
+  <a href="https://github.com/Vladeezyy/the-deep-void-1.21/issues"><img src="docs/images/report-a-bug.png" alt="Report a bug" height="56"></a>
+</p>
+
 </div>
 
 ---

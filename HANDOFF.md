@@ -9,11 +9,11 @@
 
 | Ветка | MC | NeoForge | Fabric API | GeckoLib | Java | Последний релиз |
 | --- | --- | --- | --- | --- | --- | --- |
-| `multiloader` | 1.21.1 | 21.1.259 (от 21.1.197) | 0.116.17 | 4.9.3 | 21 | `v1.99.3.1.11+1.21.1` |
-| `mc/1.21.11` | 1.21.11 | 21.11.48 | 0.141.6 | 5.4.5 | 21 | `v1.99.3.1.11+1.21.11` |
-| `mc/26.1.2` | 26.1.2 | 26.1.2.125 | 0.155.3 | 5.5.2 | 25 | `v1.99.3.1.11+26.1.2` |
-| `mc/26.2` | 26.2 | 26.2.0.93 | 0.161.0 | 5.5.6 | 25 | `v1.99.3.1.11+26.2` |
-| `mc/26.3` | 26.3 | 26.3.0.99 | 0.165.0 | 5.5.7 | 25 | `v1.99.3.1.11+26.3` |
+| `multiloader` | 1.21.1 | 21.1.259 (от 21.1.197) | 0.116.17 | 4.9.3 | 21 | `v1.99.3.1.12+1.21.1` |
+| `mc/1.21.11` | 1.21.11 | 21.11.48 | 0.141.6 | 5.4.5 | 21 | `v1.99.3.1.12+1.21.11` |
+| `mc/26.1.2` | 26.1.2 | 26.1.2.125 | 0.155.3 | 5.5.2 | 25 | `v1.99.3.1.12+26.1.2` |
+| `mc/26.2` | 26.2 | 26.2.0.93 | 0.161.0 | 5.5.6 | 25 | `v1.99.3.1.12+26.2` |
+| `mc/26.3` | 26.3 | 26.3.0.99 | 0.165.0 | 5.5.7 | 25 | `v1.99.3.1.12+26.3` |
 
 Fabric Loader 0.19.5 везде. GeckoLib 5.5 для 26.x — с Modrinth Maven (в `gradle.properties` id версии, а не номер).
 Каждый релиз — два jar (NeoForge и Fabric) из зелёного CI (`.github/workflows/build.yml`: сборка + запуск серверов
@@ -106,6 +106,14 @@ Fabric Loader 0.19.5 везде. GeckoLib 5.5 для 26.x — с Modrinth Maven 
   сцена regress (включая подбор сферы) OK на Fabric 1.21.1, 1.21.11, 26.1.2, 26.2 и NeoForge 1.21.11, 26.1.2;
   клиенты NeoForge 1.21.1, 26.2, 26.3 и Fabric 26.3 не запустились: закрыта крышка MacBook / перегрузка машины.
   `scenetest.sh`/`servertest.sh`: `pkill` только своего worktree, `kill -9` зависшего клиента, свой порт сервера.
+- **1.99.3.1.12** (2026-12-31, все версии): комментарий на CurseForge (Rubrene) — рядом с двуручными пушками рисовалась
+  третья рука. **Осознанное отступление от оригинала:** `mixins/OffhandBehindGunMixin` не рисует вторую руку от первого лица,
+  пока в основной руке Heresy, Spite, Eldritch Maw, Misanthropy или Apostasy (`port/TwoHandedGuns`); предмет в ней работает.
+  Peril одноручный (Akimbo кладёт второй Peril во вторую руку), с ним вторая рука остаётся. Сцена `-Pscene=offhand`.
+  1.21.11 и 26.x: анимации выстрела и перезарядки пушек ломал GeckoLib 5 (контроллер без transition): idle их перекрывала
+  (1.21.11, 26.2, 26.3), после первой анимации пушка застывала с руками перед камерой (26.1.2), в конце анимации был кадр в
+  позе покоя модели (все, и 26.4) — `port/GeoAnims.Controller.checkControllerState`.
+  Тест этой ветки: `-Pscene=offhand` на Fabric и NeoForge, кадры просмотрены (вторая рука, анимации Peril).
 
 ## Как работать
 - Конвейеры повторяемы от оригиналов: 1.21.1 — `tools/restore_common.sh` + `tools/port_multiloader.py`;
@@ -113,7 +121,7 @@ Fabric Loader 0.19.5 везде. GeckoLib 5.5 для 26.x — с Modrinth Maven 
   `port_resources_26_1.py`, `tools/port_26_2.sh` + `port_resources_26_2.py`, `tools/port_26_3.sh` +
   `port_resources_26_3.py` (каждая версия запускает свои скрипты после скриптов предыдущих).
 - Тесты: `LOADER=neoforge|fabric tools/servertest.sh` (dev-сервер), `tools/scenetest.sh` (сцена мира и мобов;
-  `-Pscene=items` — пушки, броня, крылья; `-Pscene=keys`; `-Pscene=regress` — issues #2 и #3; на 26.3
+  `-Pscene=items` — пушки, броня, крылья; `-Pscene=offhand` — вторая рука рядом с пушками; `-Pscene=keys`; `-Pscene=regress` — issues #2 и #3; на 26.3
   `-Pscene=brewing`; на Windows ветки 26.x собирать с `-Dorg.gradle.java.home=<JDK 25>`: в `gradle.properties` путь с MacBook), `tools/bench.sh` (цена тиковых
   обработчиков против базы), `:fabric:prodServer` (production-сервер Fabric с jar); production-сервер NeoForge — `prodtest/serve.sh`
   (папка в `.gitignore`, в git её нет: на машине без неё поставить сервер NeoForge установщиком и положить jar сам).

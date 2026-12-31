@@ -68,8 +68,9 @@ public final class DevScene {
 	private static final boolean ITEMS = "items".equals(System.getProperty("deepvoid.scene"));
 	private static final boolean BREWING = "brewing".equals(System.getProperty("deepvoid.scene"));
 	private static final boolean REGRESS = "regress".equals(System.getProperty("deepvoid.scene"));
+	private static final boolean OFFHAND = "offhand".equals(System.getProperty("deepvoid.scene"));
 	private static final boolean ORB = "orb".equals(System.getProperty("deepvoid.scene"));
-	private static final String WORLD = LANG_ONLY ? "dv_lang" : BENCH ? "dv_bench" : ITEMS ? "dv_items" : BREWING ? "dv_brewing" : REGRESS ? "dv_regress" : ORB ? "dv_orb" : "dv_scene";
+	private static final String WORLD = LANG_ONLY ? "dv_lang" : BENCH ? "dv_bench" : ITEMS ? "dv_items" : OFFHAND ? "dv_offhand" : BREWING ? "dv_brewing" : REGRESS ? "dv_regress" : ORB ? "dv_orb" : "dv_scene";
 	private static final ResourceKey<Level> DEEP_VOID = ResourceKey.create(Registries.DIMENSION, Identifier.parse("the_deep_void:deep_void"));
 	private static final boolean KEYS = "keys".equals(System.getProperty("deepvoid.scene"));
 	private static final List<Pair<Integer, Consumer<Minecraft>>> STEPS = new ArrayList<>();
@@ -89,6 +90,8 @@ public final class DevScene {
 		if (KEYS) {
 			at(50, DevScene::pressKeys);
 			at(90, Minecraft::stop);
+		} else if (OFFHAND) {
+			offhand();
 		} else if (ITEMS) {
 			items();
 		} else if (REGRESS) {
@@ -262,6 +265,46 @@ public final class DevScene {
 			mob.setNoAi(true);
 			mob.setPersistenceRequired();
 		}
+	}
+
+	/**
+	 * What the off hand looks like next to the guns, first person: {@code scene_offhand_<main hand>.png}. A torch is held in it,
+	 * drawn next to a sword and Peril and hidden by the guns held in both hands; the second Peril (Akimbo) stays.
+	 */
+	private static void offhand() {
+		at(45, mc -> {
+			mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+			setHudHidden(mc, false);
+		});
+		at(60, mc -> server(mc, p -> {
+			p.teleportTo(p.level().getServer().overworld(), 0.5, 120, 0.5, java.util.Set.of(), 0F, 0F, true);
+			p.level().setBlock(BlockPos.containing(0, 118, 0), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+			p.getAbilities().flying = false;
+			p.onUpdateAbilities();
+			command(p.level().getServer(), "time set 6000");
+		}));
+		int t = 140;
+		for (String id : List.of("sword", "heresy", "double_barrel_shotgun", "eldritch_maw", "misanthropy", "apostasy", "peril", "akimbo", "sword_again")) {
+			at(t, mc -> server(mc, p -> {
+				p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(
+						id.startsWith("sword") ? net.minecraft.world.item.Items.IRON_SWORD : item(id.equals("akimbo") ? "peril" : id)));
+				p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new net.minecraft.world.item.ItemStack(id.equals("akimbo") ? item("peril_off_hand") : net.minecraft.world.item.Items.TORCH));
+			}));
+			at(t + 35, mc -> shot(mc, "offhand_" + id));
+			t += 40;
+		}
+		// Peril's animations that move the second arm: is it on the screen next to the torch?
+		for (String animation : List.of("shootSelf", "reload")) {
+			at(t, mc -> server(mc, p -> {
+				p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(item("peril")));
+				p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TORCH));
+			}));
+			at(t + 30, mc -> ((net.sombrius.thedeepvoid.item.PerilItem) item("peril")).animationprocedure = "animation.peril_" + animation);
+			for (int i : new int[]{4, 10, 20, 40})
+				at(t + 30 + i, mc -> shot(mc, "offhand_peril_" + animation + "_" + i));
+			t += 100;
+		}
+		at(t, Minecraft::stop);
 	}
 
 	/**

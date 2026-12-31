@@ -16,6 +16,11 @@ An unofficial port of **[The Deep Void](https://www.curseforge.com/minecraft/mc-
 by **Sombrius** from Forge 1.20.1 to **NeoForge and Fabric** for Minecraft **1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 and 26.4**,
 with all of its content.
 
+<p>
+  <a href="https://discord.gg/FPCQumm8kn"><img src="docs/images/discord.png" alt="Chat with us on Discord" height="56"></a>
+  <a href="https://github.com/Vladeezyy/the-deep-void-1.21/issues"><img src="docs/images/report-a-bug.png" alt="Report a bug" height="56"></a>
+</p>
+
 </div>
 
 ---
@@ -55,7 +60,7 @@ fight bosses with complex attack patterns for some of the strongest gear in the 
 
 ## 📦 Requirements
 
-One jar per Minecraft version and loader ([releases](../../releases)): `the-deep-void-<loader>-1.99.3.1.11+<minecraft>.jar`.
+One jar per Minecraft version and loader ([releases](../../releases)): `the-deep-void-<loader>-1.99.3.1.12+<minecraft>.jar`.
 
 - **Minecraft 1.21.1** — NeoForge 21.1.197+ or Fabric Loader 0.19.5+ with Fabric API; GeckoLib 4.9+.
 - **Minecraft 1.21.11** — NeoForge 21.11.48+ or Fabric with Fabric API; GeckoLib 5.4.5+.
@@ -84,6 +89,8 @@ The content and the numbers are the same as in 1.20.1. Where Minecraft 1.21 work
 - Enchantments, paintings and music discs are 1.21 data (same costs, sizes, sounds and lengths).
 - Undead / arthropod mobs are in the 1.21 entity tags, so Smite and Bane of Arthropods work as before.
 - Arrows of the mod's weapons keep their own knockback; the guns keep their arm poses.
+- **Changed from the original**: a gun held in both hands hides the off hand in first person (it looked like a third arm).
+  The item still works. Peril is a one-handed gun, the off hand stays next to it.
 - World generation fixes: lakes of Liquid Void / Ichor no longer crash chunk generation on 1.21, big structures (giant
   skulls) are cut cleanly at the chunk border instead of spamming the log.
 - **Fabric**: the same mod on Fabric (NeoForge's events, fluids, brewing and arm poses through Fabric API and mixins).
@@ -152,7 +159,7 @@ The Deep Void добавляет хоррор-измерение под бедр
 <details>
 <summary><b>📦 Требования</b></summary>
 
-Один jar на версию Minecraft и загрузчик ([релизы](../../releases)): `the-deep-void-<загрузчик>-1.99.3.1.11+<minecraft>.jar`.
+Один jar на версию Minecraft и загрузчик ([релизы](../../releases)): `the-deep-void-<загрузчик>-1.99.3.1.12+<minecraft>.jar`.
 
 - **Minecraft 1.21.1** — NeoForge 21.1.197+ или Fabric Loader 0.19.5+ с Fabric API; GeckoLib 4.9+.
 - **Minecraft 1.21.11** — NeoForge 21.11.48+ или Fabric с Fabric API; GeckoLib 5.4.5+.
@@ -186,6 +193,8 @@ English · Русский · Українська · Deutsch · 简体中文 · 
 - Зачарования, картины и музыкальные диски стали данными 1.21 (те же стоимости, размеры, звуки и длительность).
 - Нежить и членистоногие мода — в тегах сущностей 1.21, поэтому «Небесная кара» и «Бич членистоногих» работают как раньше.
 - Стрелы оружия мода сохранили свою отдачу, у пушек остались свои позы рук.
+- **Отличие от оригинала**: двуручная пушка от первого лица скрывает вторую руку (она выглядела как третья).
+  Предмет в ней работает. Peril одноручный, с ним вторая рука остаётся.
 - Исправления генерации мира: озёра Жидкой пустоты / Ихора больше не роняют генерацию чанков на 1.21, большие
   структуры (гигантские черепа) аккуратно обрезаются по границе чанка вместо сотен ошибок в логе.
 - **Fabric**: тот же мод на Fabric (события NeoForge, жидкости, зельеварение и позы рук — через Fabric API и миксины).

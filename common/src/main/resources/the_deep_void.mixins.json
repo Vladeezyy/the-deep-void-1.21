@@ -9,7 +9,8 @@
     "ServerLevelEntityCallbacksMixin"
   ],
   "client": [
-    "ClientLevelEntityCallbacksMixin"
+    "ClientLevelEntityCallbacksMixin",
+    "OffhandBehindGunMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -274,6 +274,13 @@ and after runs were alternated twice (`tools/bench_table.py`). Apple M4, JDK 21,
   The roof entrance of the Weaver of Souls' sepulcher is the original's: the structure file is byte-identical and the
   original opens no exit after the fight.
 
+- CurseForge comment (Rubrene), 1.99.3.1.12 (all versions), a deliberate change from the original: in first person Heresy,
+  Spite, Eldritch Maw, Misanthropy and Apostasy draw both of the player's arms in the gun's model, and vanilla drew the
+  off hand with its item next to them, a third arm. `mixins/OffhandBehindGunMixin` skips the off hand while the gun is the
+  drawn main hand item (`port/TwoHandedGuns`), so it comes back when the gun is lowered. Only the drawing changes: the item
+  in the off hand works as before, third person is untouched. Peril is held in one hand (its second arm is moved behind the
+  camera, and Akimbo puts the second Peril in the off hand), so the off hand stays. Test: `-Pscene=offhand`.
+
 ## Known, unchanged from 1.20.1
 
 - Rotten bone pile deltas (vanilla `delta_feature`, size up to 16 + rim up to 8) can reach past the chunks a feature may

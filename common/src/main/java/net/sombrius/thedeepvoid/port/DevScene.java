@@ -293,14 +293,14 @@ public final class DevScene {
 			at(t + 35, mc -> shot(mc, "offhand_" + id));
 			t += 40;
 		}
-		// Peril's animations that move the second arm: is it on the screen next to the torch?
+		// Peril's animations that move the second arm: is it on the screen next to the torch? The last shot is after the end: idle again
 		for (String animation : List.of("shootSelf", "reload")) {
 			at(t, mc -> server(mc, p -> {
 				p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(item("peril")));
 				p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TORCH));
 			}));
 			at(t + 30, mc -> ((net.sombrius.thedeepvoid.item.PerilItem) item("peril")).animationprocedure = "animation.peril_" + animation);
-			for (int i : new int[]{4, 10, 20, 40})
+			for (int i : new int[]{4, 10, 20, 40, 65})
 				at(t + 30 + i, mc -> shot(mc, "offhand_peril_" + animation + "_" + i));
 			t += 100;
 		}

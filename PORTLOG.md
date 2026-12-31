@@ -454,6 +454,14 @@ NeoForge 26.4.1.5-beta, Fabric API 0.170.1+26.4.1, GeckoLib 5.6, JEI 32.5; compi
   in the off hand works as before, third person is untouched. Peril is held in one hand (its second arm is moved behind the
   camera, and Akimbo puts the second Peril in the off hand), so the off hand stays. Test: `-Pscene=offhand`.
 
+- Guns, 1.99.3.1.12 (1.21.11 and 26.x): the shooting and reloading animations in first person were broken by GeckoLib 5, whose
+  controllers without transition ticks (only the seven gun items have them) do not stop as in GeckoLib 4. On 1.21.11, 26.2 and
+  26.3 the stopped idle loop started over and won over them (Peril's cylinder opened, the gun and the arm stood still). On
+  26.1.2 a gun froze after its first animation in the model's rest pose, both arms in front of the camera: 5.4.5 and 5.5.2 stop
+  reporting an animation as finished once it has run to its end. On every version, 26.4 too, the bones are released one frame
+  before idle starts. `GeoAnims.Controller.checkControllerState` stops at once and holds the last pose of a finished animation.
+  Test: `-Pscene=offhand`, the `peril_*` shots.
+
 ## Known, unchanged from 1.20.1
 
 - Rotten bone pile deltas (vanilla `delta_feature`, size up to 16 + rim up to 8) can reach past the chunks a feature may

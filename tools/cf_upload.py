@@ -7,7 +7,7 @@ PROJECT = 1775380
 REPO = 'Vladeezyy/the-deep-void-1.21'
 # the release version: mod_version of this checkout (every branch has the same)
 VER = re.search(r'^mod_version=(\S+)', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'gradle.properties'), encoding='utf-8').read(), re.M).group(1)
-MC = {'1.21.1': 11779, '1.21.11': 14406, '26.1.2': 16082, '26.2': 16498, '26.3': 17045}
+MC = {'1.21.1': [11779], '1.21.11': [14406], '26.1.2': [16082], '26.2': [16498], '26.3': [17045], '26.4.1': [17552, 17636]}  # 26.4.1: the jar runs on 26.4 too
 JAVA = {'1.21.1': 11135, '1.21.11': 11135}  # Java 21; 26.x: Java 25
 LOADERS = {'fabric': ('Fabric', 7499), 'neoforge': ('NeoForge', 10150)}
 CLIENT, SERVER, JAVA25 = 9638, 9639, 14454
@@ -26,8 +26,8 @@ for mc in [a for a in sys.argv[1:] if a != '--go']:
         if loader == 'fabric':
             relations.insert(1, {'slug': 'fabric-api', 'type': 'requiredDependency'})
         meta = {'changelog': notes, 'changelogType': 'markdown', 'releaseType': 'release',
-                'displayName': 'The Deep Void %s (%s %s)' % (VER, name, mc),
-                'gameVersions': [MC[mc], loader_id, JAVA.get(mc, JAVA25), CLIENT, SERVER],
+                'displayName': 'The Deep Void %s (%s %s)' % (VER, name, '26.4 - 26.4.1' if mc == '26.4.1' else mc),
+                'gameVersions': MC[mc] + [loader_id, JAVA.get(mc, JAVA25), CLIENT, SERVER],
                 'relations': {'projects': relations}}
         print(mc, os.path.basename(jar), os.path.getsize(jar), meta['displayName'], meta['gameVersions'], [r['slug'] for r in relations])
         if not go:

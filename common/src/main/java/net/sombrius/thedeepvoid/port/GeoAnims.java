@@ -6,6 +6,7 @@ import com.geckolib.animation.state.AnimationTest;
 import com.geckolib.animation.object.PlayState;
 import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.AnimationController;
+import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animatable.GeoAnimatable;
 
 import java.util.concurrent.ConcurrentHashMap;
@@ -84,6 +85,32 @@ public final class GeoAnims {
 				return;
 			}
 			super.initializeNewAnimation(animatable, renderState, geoModel, prevAnimSpeed, prevTransitionTicks);
+		}
+
+		/**
+		 * Controllers without transition ticks (the guns) behave as in GeckoLib 4; GeckoLib 5 leaves two gaps that its transitions would cover:
+		 * <ul>
+		 * <li>A stopped controller goes to the end of its last animation (5.4, 5.5). With no transition that is the end of a loop, which starts over, so the idle animation
+		 * ran on over the shooting and reloading. Stopped is stopped here.</li>
+		 * <li>An animation that ran to its end no longer moves the bones, one frame before the item can go back to idle: the arms flashed in the model's rest pose in front of
+		 * the camera. 5.4.5 and 5.5.2 also stop reporting it as finished, so the gun stayed like that. It holds its last pose here until something else plays.</li>
+		 * </ul>
+		 */
+		@Override
+		protected boolean checkControllerState(T animatable, GeoRenderState renderState, AnimatableManager<T> manager, GeoModel<T> geoModel) {
+			boolean animating = super.checkControllerState(animatable, renderState, manager, geoModel);
+			if (this.transitionTicks != 0)
+				return animating;
+			if (this.playState == PlayState.STOP) {
+				if (getCurrentRawAnimation() != null)
+					reset();
+				return false;
+			}
+			if (this.timeline != null && this.timelineTime == FINISHED_ANIMATING) {
+				this.timelineTime = this.timeline.lastAnimationEndTime();
+				return isAnimatingBones();
+			}
+			return animating;
 		}
 
 		private static <T extends GeoAnimatable> boolean anyExists(RawAnimation raw, T animatable, GeoModel<T> geoModel) {
